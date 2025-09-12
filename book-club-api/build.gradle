@@ -35,9 +35,6 @@ dependencies {
 	// Spring Security - you'll need this, but not immediately; here they are for when you are ready though!
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	testImplementation 'org.springframework.security:spring-security-test'
-	tasks.named("bootRun") {
-		jvmArgs("--enable-native-access=ALL-UNNAMED")
-	}
 
 	// Utility libraries
 	implementation 'com.google.guava:guava:33.0.0-jre'
