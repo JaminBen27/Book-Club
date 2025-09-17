@@ -66,6 +66,12 @@ export default function HomePage() {
               </Button>
             </Link>
 
+            <Link href="/login">
+              <Button variant="contained" color="success">
+                Log In
+              </Button>
+            </Link>
+
             <Link href="/profile">
               <Button variant="contained" color="success">
                 Profile
