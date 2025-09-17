@@ -1,0 +1,69 @@
+import React, { useState } from "react";
+import Head from "next/head";
+import {
+  Button,
+  Card,
+  CardContent,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+
+export default function Login() {
+    const handleSubmit = (event: React.FormEvent) => {
+        event.preventDefault();
+        alert("Form submitted");
+    }
+
+    return (
+        <>
+            <Head>
+                <title>Log In</title>
+            </Head>
+
+            <main>
+                <Stack sx={{ paddingTop: 5 }} alignItems="center" gap={2}>
+                    <Card sx={{ width: 600 }} elevation={4}>
+                        <CardContent>
+                            <Stack alignItems="center" spacing={5} component="form" onSubmit={handleSubmit}>
+
+                                <Typography variant="h3" align="center">
+                                    Word Up
+                                </Typography>
+                                <Typography variant="h5" align="center">
+                                    Log In
+                                </Typography>
+
+                                <TextField
+                                    label="Email"
+                                    type="email"
+                                    name="email"
+                                    required
+                                    fullWidth
+                                />
+
+                                <TextField
+                                    label="Password"
+                                    type="password"
+                                    name="password"
+                                    required
+                                    fullWidth
+                                />
+
+                                <Button type="submit" variant="contained" color="primary" fullWidth>
+                                    Log In
+                                </Button>
+
+                                <Button variant="text" color="info" fullWidth>
+                                    Create an Account
+                                </Button>
+
+                            </Stack>
+                            
+                        </CardContent>
+                    </Card>
+                </Stack>
+            </main>
+        </>
+    );
+}
