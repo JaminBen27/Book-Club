@@ -8,11 +8,24 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import {createUser} from "@/services/loginService";
 
 export default function Login() {
-    const handleSubmit = (event: React.FormEvent) => {
+    const [username,setUsername] = useState("");
+    const [password,setPassword] = useState("");
+    const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
         alert("Form submitted");
+
+        try {
+            const user = await createUser({
+                username,
+                password
+            });
+            console.log("created User:", user);
+        } catch (err) {
+            console.error(err);
+        }
     }
 
     return (
