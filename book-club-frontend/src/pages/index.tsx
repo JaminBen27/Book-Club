@@ -60,7 +60,7 @@ export default function HomePage() {
           <Stack alignItems="center" gap={2} sx={{ paddingTop: 15 }}>
 
             {/* Here is a link to another page */}
-            <Link href="/home">
+            <Link href="/book-club-frontend/src/pages/home">
               <Button variant="contained" color="success">
                 Home
               </Button>

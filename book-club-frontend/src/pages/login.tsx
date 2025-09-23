@@ -8,11 +8,27 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import {createUser} from "@/services/loginService";
+import Link from "next/link";
+import {router} from "next/client";
 
 export default function Login() {
-    const handleSubmit = (event: React.FormEvent) => {
+    const [username,setUsername] = useState("");
+    const [password,setPassword] = useState("");
+    const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
         alert("Form submitted");
+
+        try {
+            const user = await createUser({username, password});
+            console.log("created User:", user);
+            router.push({
+                pathname: "/home",
+                query: { username }});
+
+        } catch (err) {
+            console.error(err);
+        }
     }
 
     return (
@@ -31,7 +47,7 @@ export default function Login() {
                                     Word Up
                                 </Typography>
                                 <Typography variant="h5" align="center">
-                                    Log In
+                                    Login
                                 </Typography>
 
                                 <TextField
@@ -40,6 +56,8 @@ export default function Login() {
                                     name="email"
                                     required
                                     fullWidth
+                                    value = {username}
+                                    onChange={(e) => setUsername(e.target.value)}
                                 />
 
                                 <TextField
@@ -48,10 +66,11 @@ export default function Login() {
                                     name="password"
                                     required
                                     fullWidth
+                                    value = {password}
+                                    onChange={(e) => setPassword(e.target.value)}
                                 />
-
                                 <Button type="submit" variant="contained" color="primary" fullWidth>
-                                    Log In
+                                    submit
                                 </Button>
 
                                 <Button variant="text" color="info" fullWidth>
