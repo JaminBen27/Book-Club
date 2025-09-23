@@ -46,75 +46,44 @@ export default function HomePage() {
       </Head>
 
       <main>
-        <Stack sx={{ paddingTop: 4 }} alignItems="center" gap={2}>
+        <Stack sx={{ paddingTop: 2 }} alignItems="center" gap={2}>
           <Card sx={{ width: 600 }} elevation={4}>
             <CardContent>
               <Typography variant="h3" align="center">
-                Book Club Spring 2025
+                Word Up
               </Typography>
-              <Typography variant="body1" color="text.secondary">
-                This is your template project for the Spring 2025 Baylor
-                Software Engineering II class project! See the README for
-                instructions on how to set this project up and run it locally.
+              <Typography variant="body1" color="text.secondary" align="center">
+                by the Sherlock Homies
               </Typography>
             </CardContent>
           </Card>
-          <Stack alignItems="center" gap={2}>
-            {/* There are multiple ways to apply styling to Material UI components. One way is using the `sx` prop: */}
-            <Button
-              variant="contained"
-              onClick={onButtonPress}
-              sx={{ width: 200 }}
-            >
-              I am a button
-            </Button>
-
-            {/* Another way is by creating a dedicated CSS file and using the styles from there: */}
-            <Button
-              variant="contained"
-              color="secondary"
-              onClick={onOtherButtonPress}
-              className={styles.wideButton}
-            >
-              I am a wider button
-            </Button>
-
-            {/* Here is an input field */}
-            <TextField
-              type="text"
-              variant="outlined"
-              label="Text Field"
-              value={textValue}
-              onChange={(event) => setTextValue(event.target.value)}
-            />
+          <Stack alignItems="center" gap={2} sx={{ paddingTop: 15 }}>
 
             {/* Here is a link to another page */}
-            <Link href="/other">
+            <Link href="/book-club-frontend/src/pages/home">
               <Button variant="contained" color="success">
-                Link to another page
+                Home
               </Button>
             </Link>
 
-            {/* Here is a counter that shows how to interact with global state */}
-            <Stack direction="row" gap={2} alignItems="center">
-              <Button
-                variant="contained"
-                color="secondary"
-                onClick={decrementCounter}
-              >
-                -1
+            <Link href="/login">
+              <Button variant="contained" color="success">
+                Log In
               </Button>
-              <Typography variant="body1" color="text.secondary">
-                Global State: {count}
-              </Typography>
-              <Button
-                variant="contained"
-                color="secondary"
-                onClick={incrementCounter}
-              >
-                +1
+            </Link>
+
+            <Link href="/profile">
+              <Button variant="contained" color="success">
+                Profile
               </Button>
-            </Stack>
+            </Link>
+
+            <Link href="/clubs">
+              <Button variant="contained" color="success">
+                Clubs
+              </Button>
+            </Link>
+            
           </Stack>
         </Stack>
       </main>
