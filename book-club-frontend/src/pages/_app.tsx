@@ -28,6 +28,7 @@ export default function App({ Component, pageProps }: AppProps) {
             content="minimum-scale=1, initial-scale=1, width=device-width"
           />
           <link rel="icon" href="/favicon.ico" />
+          <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet" />
         </Head>
 
         <BookClubThemeProvider>

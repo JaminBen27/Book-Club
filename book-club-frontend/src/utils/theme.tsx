@@ -6,8 +6,22 @@ import { ThemeProvider, createTheme } from "@mui/material";
 // up your color palette, standard spacings, etc.
 export const theme = createTheme({
   cssVariables: true,
+  palette: {
+    mode: 'dark',
+    primary: {
+      main: '#90caf9',
+    },
+    secondary: {
+      main: '#f48fb1',
+    },
+    background: {
+      default: '#303030',
+      paper: '#424242',
+    },
+  },
   typography: {
-    fontFamily: "Roboto, Noto Sans, sans-serif",
+    //fontFamily: "Roboto, Noto Sans, sans-serif",
+    fontFamily: '"Special Elite", Courier, monospace',
     fontSize: 14,
     body2: {
       fontSize: 14,

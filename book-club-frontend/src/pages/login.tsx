@@ -70,7 +70,7 @@ export default function Login() {
                                     onChange={(e) => setPassword(e.target.value)}
                                 />
                                 <Button type="submit" variant="contained" color="primary" fullWidth>
-                                    submit
+                                    Submit
                                 </Button>
 
                                 <Button variant="text" color="info" fullWidth>
