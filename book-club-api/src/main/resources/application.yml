@@ -8,5 +8,8 @@ spring:
     driverClassName: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: none
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db.sql
