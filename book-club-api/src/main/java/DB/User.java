@@ -1,4 +1,5 @@
-package bookclub.DB;
+package DB;
+
 
 import jakarta.persistence.*;
 
