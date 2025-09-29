@@ -26,7 +26,13 @@ export default function Club() {
             </Head>
 
             <main>
+                
                 <Stack sx={{ paddingTop: 5 }} alignItems="center" gap={2}>
+                    <Link href="/">
+                        <Button variant="text" color="info">
+                            Start Page
+                        </Button>
+                    </Link>
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h3" align="center">

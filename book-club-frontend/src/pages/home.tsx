@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import {
     Button,
@@ -21,6 +22,11 @@ export default function Home() {
 
             <main>
                 <Stack sx={{ paddingTop: 5 }} alignItems="center" gap={2}>
+                    <Link href="/">
+                        <Button variant="text" color="info">
+                            Start Page
+                        </Button>
+                    </Link>
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h3" align="center">

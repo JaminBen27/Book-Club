@@ -39,6 +39,11 @@ export default function Login() {
 
             <main>
                 <Stack sx={{ paddingTop: 5 }} alignItems="center" gap={2}>
+                    <Link href="/">
+                        <Button variant="text" color="info">
+                            Start Page
+                        </Button>
+                    </Link>
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Stack alignItems="center" spacing={5} component="form" onSubmit={handleSubmit}>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import Link from "next/link";
 import Head from "next/head";
 import {
     Button,
@@ -19,6 +20,11 @@ export default function Profile() {
 
             <main>
                 <Stack sx={{ paddingTop: 5 }} alignItems="center" gap={2}>
+                    <Link href="/">
+                        <Button variant="text" color="info">
+                            Start Page
+                        </Button>
+                    </Link>
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h3" align="center">
