@@ -7,6 +7,7 @@ import {
   Stack,
   TextField,
   Typography,
+  Box
 } from "@mui/material";
 import {createUser} from "@/services/loginService";
 import Link from "next/link";
@@ -73,9 +74,17 @@ export default function Login() {
                                     Submit
                                 </Button>
 
-                                <Button variant="text" color="info" fullWidth>
-                                    Create an Account
-                                </Button>
+                                <Box sx={{ width: "100%", display: "flex", flexDirection: "column", gap: 0.5, alignItems: "center" }}>
+                                    <Typography variant="h6" sx={{ fontSize: 12 }}>
+                                        Are you new?
+                                    </Typography>
+                                    <Link href="/create-account">
+                                        <Button variant="text" color="info" fullWidth>
+                                            Create New Account
+                                        </Button>
+                                    </Link>
+                                </Box>
+                                
 
                             </Stack>
                             
