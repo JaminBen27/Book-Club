@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import {
     Button,
     Card,
@@ -38,9 +39,11 @@ export default function CreateClub() {
                     </Card>
 
                     <Stack direction="row" spacing={2} justifyContent="center">
-                        <Button variant="text" color="info">
-                            Cancel
-                        </Button>
+                        <Link href="/clubs">    
+                            <Button variant="text" color="info">
+                                Cancel
+                            </Button>
+                        </Link>
                     </Stack>
                 </Stack>
             </main>

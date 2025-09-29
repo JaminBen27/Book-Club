@@ -1,4 +1,6 @@
-package bookclub.DB;
+package DB;
+
+import org.springframework.stereotype.Service;
 
 @Service
 public class UserDb {
