@@ -1,19 +1,18 @@
-CREATE DATABASE bookClubDb;
 USE bookClubDb;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     -- auto incr. primary key. Do not need to insert, will automatically be assigned
     id INT AUTO_INCREMENT PRIMARY KEY,
     userName TEXT NOT NULL,
     password TEXT NOT NULL
 );
 
-CREATE TABLE bookClubs (
+CREATE TABLE IF NOT EXISTS bookClubs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     groupName TEXT NOT NULL
 );
 
-CREATE TABLE groupMembers (
+CREATE TABLE IF NOT EXISTS groupMembers (
     membershipId INT AUTO_INCREMENT PRIMARY KEY,
     clubId INT NOT NULL,
     userId INT NOT NULL,
@@ -23,7 +22,7 @@ CREATE TABLE groupMembers (
     FOREIGN KEY (userId) REFERENCES  users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE meetings (
+CREATE TABLE IF NOT EXISTS meetings (
     meetingId INT AUTO_INCREMENT PRIMARY KEY,
     clubId INT NOT NULL,
 
@@ -33,7 +32,7 @@ CREATE TABLE meetings (
     startTime DATETIME
 );
 
-CREATE TABLE userBookList (
+CREATE TABLE IF NOT EXISTS userBookList (
     id INT AUTO_INCREMENT PRIMARY KEY,
     userId INT NOT NULL,
 
