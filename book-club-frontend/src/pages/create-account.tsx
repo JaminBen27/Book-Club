@@ -26,6 +26,8 @@ export default function CreateAccount() {
 
             if (response.status == 200) {
                 alert(`Account created for ${response.username}`);
+
+                router.push("/login");
             }
         }
         catch (error) {
