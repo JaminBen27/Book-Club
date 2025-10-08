@@ -2,6 +2,9 @@ package DB;
 
 //Intermediary class for connecting frontend to backend
 
+import bookclub.api.DB.User;
+import bookclub.api.DB.UserDb;
+
 import java.util.List;
 
 public class UserGateway {
