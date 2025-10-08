@@ -1,0 +1,27 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v3
+          # unsure of how to find docker compose files in ssh on GCP 
+          - name: Cleanup
+            run: |
+              docker container prune -a -f --filter "until=24h"
+              docker image prune -a -f
+              docker builder prune -a -f
+
+          - name: Build
+            run: |
+              docker compose -f docker/local.docker-compose.yml up -d
+
+          - name: Deploy
+            run: |
+              docker compose -f docker/production.docker-compose.yml down
+              docker compose -f docker/production.docker-compose.yml up -d --build

@@ -26,6 +26,11 @@ export default function Login() {
 
             if (response.status == 200) {
                 alert(`Welcome ${response.username}`);
+
+                router.push({
+                    pathname: "/home",
+                    query: { username: response.username }
+                })
             } else {
                 alert("Login failed, please try again.");
             }
