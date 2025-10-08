@@ -7,6 +7,7 @@ public class Book {
     private String key;
     private String title;
     private List<String> author;
+    private String coverid;
     private String publisher;
     private String pages;
     private String language;
@@ -16,13 +17,22 @@ public class Book {
     {
         this.key = key;
     }
-    public Book(String key, String title, List<String> author, List<String> genre) {
+    public Book(String key, String title, List<String> author, String coverid) {
         this.key = key;
         this.title = title;
         this.author = author;
-        this.pages = pages;
-        this.language = language;
-        this.genre = genre;
+        this.coverid = coverid;
+//        this.pages = pages;
+//        this.language = language;
+//        this.genre = genre;
+    }
+
+    public String getCoverid() {
+        return coverid;
+    }
+
+    public void setCoverid(String coverid) {
+        this.coverid = coverid;
     }
 
     public String getkey() {
@@ -76,11 +86,11 @@ public class Book {
 
     @Override
     public String toString() {
-        return "Book{" +
-                "key='" + key + '\'' +
-                ", title='" + title + '\'' +
-                ", author='" + author + '\'' +
-                ", genre=" + genre +
-                '}';
+        return "Book{\n" +
+                "key=" + key  +
+                "\ntitle=" + title +
+                "\nauthor=" + author +
+                "\ncoverid=" + coverid +
+                "}\n\n";
     }
 }

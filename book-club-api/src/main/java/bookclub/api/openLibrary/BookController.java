@@ -22,48 +22,23 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 @RestController
 public class BookController {
+    //weblient caues warning But I think its fine for now
     final WebClient webClient = WebClient.create("https://openlibrary.org");
 
     @GetMapping("/books")
-    public List<Book> getBooks(String subject, int limit) throws JsonProcessingException {
-        String response = webClient.get()
-                .uri("/subjects/fantasy.json?limit="+limit)
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve()
-                .bodyToMono(String.class)
-                .block();
-
-         // PARSE JSON WITH JSONNODE
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(response);
-        JsonNode works = root.path("works");
-        List<Book> books = new ArrayList<>();
-        for (JsonNode work : works) {
-            String key = work.path("key").asText();
-            String title = work.path("title").asText();
-            List<String> genre = new ArrayList<>(List.of());
-            for( JsonNode s : work.path("subject"))
-            {
-                genre.add(s.asText());
-            }
-            List<String> author = new ArrayList<>(List.of());
-            for( JsonNode s : work.path("authors"))
-            {
-                author.add(s.path("name").asText());
-            }
-            String pages = work.path("pages").asText();
-            String language = work.path("language").asText();
-            books.add(new Book(key, title, author, genre));
-        }
-        for (Book book : books) {
-            //System.out.println(book.toString());
-        }
-        return books;
+    public List<Book> getBooks(String searchQuery, int limit) throws JsonProcessingException {
+        BookService bookService = new BookService();
+        String delim= " ";
+        searchQuery = searchQuery.replace(delim, "+");
+        System.out.println(searchQuery);
+        return bookService.getBooks(searchQuery, limit);
     }
 
     public static void main(String[] args) throws IOException {
         try {
-            System.out.println(new BookController().getBooks("fantasy",10));
+            // https://covers.openlibrary.org/b/isbn/14658160-.jpg
+            // //7533923405-.jpg
+            System.out.println(new BookController().getBooks("Mistborn",3));
         }
         catch (Exception e) {
             e.printStackTrace();
