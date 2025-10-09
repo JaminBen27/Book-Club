@@ -11,11 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v3
         # unsure of how to find docker compose files in ssh on GCP
-      - name: Cleanup
-        run: |
-          docker container prune -a -f --filter "until=24h"
-          docker image prune -a -f
-          docker builder prune -a -f
+     # - name: Cleanup
+      #  run: |
+       #   docker system prune -a -f --filter "until=24h"
 
       - name: Build
         run: |
