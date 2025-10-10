@@ -1,10 +1,11 @@
 package bookclub.api;
 
-import bookclub.api.Security.JwtAuthenticationFilter;
+//import bookclub.api.Security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
@@ -63,11 +64,13 @@ public class WebConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/users/login", "/users/addAccount").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/users/login",
+                                "/users/addAccount",
+                                "/search").permitAll()
+                        .anyRequest().permitAll()
                 )
                 .build();
     }

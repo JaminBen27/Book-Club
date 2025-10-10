@@ -1,17 +1,21 @@
 package bookclub.api.openLibrary;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.Collections;
 import java.util.List;
 
+@Getter @Setter
 public class Book {
     private String key;
     private String title;
     private List<String> author;
     private String coverid;
-    private String publisher;
-    private String pages;
-    private String language;
-    private List<String> genre;
+//    private String publisher;
+//    private String pages;
+//    private String language;
+//    private List<String> genre;
 
     public Book(String key)
     {
@@ -25,62 +29,6 @@ public class Book {
 //        this.pages = pages;
 //        this.language = language;
 //        this.genre = genre;
-    }
-
-    public String getCoverid() {
-        return coverid;
-    }
-
-    public void setCoverid(String coverid) {
-        this.coverid = coverid;
-    }
-
-    public String getkey() {
-        return key;
-    }
-
-    public void setkey(String key) {
-        this.key = key;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public List<String> getAuthor() {
-        return author;
-    }
-
-    public void setAuthor(String author) {
-        this.author = Collections.singletonList(author);
-    }
-
-    public String getPublisher() {
-        return publisher;
-    }
-
-    public void setPublisher(String publisher) {
-        this.publisher = publisher;
-    }
-
-    public String getPages() {
-        return pages;
-    }
-
-    public void setPages(String pages) {
-        this.pages = pages;
-    }
-
-    public String getLanguage() {
-        return language;
-    }
-
-    public void setLanguage(String language) {
-        this.language = language;
     }
 
 
