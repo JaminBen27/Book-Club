@@ -1,46 +1,55 @@
-import React, { useState } from "react";
-import {loginUser} from "@/services/loginService";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import {Button, Card} from "@mui/material";
-import {searchService} from "@/services/searchService";
+import { Button, Card } from "@mui/material";
+import { searchService } from "@/services/searchService";
+import { useRouter } from "next/router";
+
 interface Book {
     key: string;
     title: string;
     author: string;
     coverid: string;
 }
-const SearchComponent = () => {
-    const [query, setquery] = useState<string>("");
-    //this is the list where all the book data will be stored
-    const [book, setBooks] = useState<Book[]>([]);
 
+const SearchComponent = () => {
+    const router = useRouter();
+    const [query, setQuery] = useState<string>("");
+    const [books, setBooks] = useState<Book[]>([]);
+
+    // Check for authentication on mount (client-side only)
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                router.push('/login');
+            }
+        }
+    }, [router]);
 
     const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
-        //press enter to complete search
+        // Press enter to complete search
         if (event.key === "Enter") {
             await handleSearch();
         }
     };
-    const handleSearch = async () => {
 
+    const handleSearch = async () => {
         if (!query || query.trim() === '') {
             alert('Please enter a search query');
             return;
         }
 
         try {
-
-            const response = await searchService({query: query});
+            const response = await searchService({ query: query });
 
             if (response.status === 200) {
                 setBooks(response.data);
                 response.data.forEach((book: Book) => {
                     console.log('Book:', book);
-                    console.log(`Title: ${book.title});
-                    console.log("Author": ${book.author}`);
+                    console.log(`Title: ${book.title}`);
+                    console.log(`Author: ${book.author}`);
                     console.log(book.coverid);
                 });
-
             } else {
                 alert("Search failed, please try again.");
             }
@@ -49,14 +58,6 @@ const SearchComponent = () => {
             alert("An error occurred. Please try again later.");
         }
     };
-
-    // State to hold the search query
-
-
-    // Filtered list based on the search query
-    // const filteredItems = items.filter((item) =>
-    //     item.name.toLowerCase().includes(query.toLowerCase())
-    // );
 
     return (
         <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
@@ -67,7 +68,7 @@ const SearchComponent = () => {
                 onKeyDown={handleKeyDown}
                 placeholder="Search..."
                 value={query}
-                onChange={(e) => setquery(e.target.value)}
+                onChange={(e) => setQuery(e.target.value)}
                 style={{
                     padding: "10px",
                     width: "300px",
@@ -76,17 +77,17 @@ const SearchComponent = () => {
                 }}
             />
             <div>
-                <h1>Results </h1>
-                {book.map((book) => (
-                    <><h2>{book.title} </h2>
-                        <h2>{book.author} </h2>
-                        <h2>{book.coverid}</h2></>
-
-            ))};
-
+                <h1>Results</h1>
+                {books.map((book) => (
+                    <div key={book.key}>
+                        <h2>{book.title}</h2>
+                        <h2>{book.author}</h2>
+                        <h2>{book.coverid}</h2>
+                    </div>
+                ))}
             </div>
         </div>
     );
 };
-export default SearchComponent;
 
+export default SearchComponent;
