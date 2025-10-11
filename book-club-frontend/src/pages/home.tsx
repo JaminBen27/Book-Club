@@ -16,7 +16,7 @@ export default function Home() {
     return (
         <>
             <Head>
-                <title>Profile</title>
+                <title>Home</title>
             </Head>
 
             <main>
