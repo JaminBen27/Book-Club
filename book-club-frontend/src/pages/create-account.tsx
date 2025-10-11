@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
 import {
   Button,
@@ -11,7 +12,6 @@ import {
 } from "@mui/material";
 import {addUser} from "@/services/loginService";
 import Link from "next/link";
-import { useRouter } from "next/router";
 
 export default function CreateAccount() {
     const router = useRouter();
@@ -69,6 +69,15 @@ export default function CreateAccount() {
                                     label="Password"
                                     type="password"
                                     name="password"
+                                    required
+                                    fullWidth
+                                    value = {password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                />
+                                <TextField
+                                    label="Confirm Password"
+                                    type="password"
+                                    name="confirm password"
                                     required
                                     fullWidth
                                     value = {password}

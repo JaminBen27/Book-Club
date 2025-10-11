@@ -8,7 +8,9 @@ group = 'bookclub'
 version = '1.0.0-SNAPSHOT'
 
 java {
-	sourceCompatibility = '24'
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(24)
+    }
 }
 
 configurations {
