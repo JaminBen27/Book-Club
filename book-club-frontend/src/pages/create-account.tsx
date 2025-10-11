@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
 import {
   Button,
@@ -9,9 +10,8 @@ import {
   Typography,
   Box
 } from "@mui/material";
-import {createUser} from "@/services/loginService";
+import {addUser} from "@/services/loginService";
 import Link from "next/link";
-import {router} from "next/client";
 
 export default function CreateAccount() {
     const router = useRouter();
