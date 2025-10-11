@@ -84,10 +84,7 @@ export default function Login() {
                                         </Button>
                                     </Link>
                                 </Box>
-                                
-
                             </Stack>
-                            
                         </CardContent>
                     </Card>
                 </Stack>
