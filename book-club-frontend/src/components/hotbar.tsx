@@ -13,6 +13,10 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { searchService } from "@/services/searchService";
+import Link from 'next/link';
 
 const Search = styled('div')(({ theme }) => ({
     position: 'relative',
@@ -49,7 +53,44 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     },
 }));
 
+interface Book {
+    key: string;
+    title: string;
+    author: string;
+    coverid: string; // example: https://covers.openlibrary.org/b/id/8153054-M.jpg
+}
+
 export default function Hotbar() {
+
+    const [query, setquery] = useState<string>("");
+    const [book, setBooks] = useState<Book[]>([]);
+    const router = useRouter();
+
+    const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === "Enter") {
+            await handleSearch();
+        }
+    };
+
+    const handleSearch = async () => {
+
+        // Check if query is empty
+        if (!query || query.trim() === '') {
+            alert('Please enter a search query');
+            return;
+        }
+
+        const response = await searchService({query: query});
+        response.data.forEach((book: Book) => {
+                console.log('Book:', book);
+                console.log(`Title: ${book.title}, Author: ${book.author}`);
+                console.log(`Author: ${book.author}`);
+                console.log(book.coverid);
+        });
+
+        router.push(`/search-results?query=${encodeURIComponent(query)}`);
+    };
+
     return (
         <>
             <AppBar position="static">
@@ -58,6 +99,9 @@ export default function Hotbar() {
                         <IconButton edge="start" color="inherit" aria-label="menu" sx={{ mr: 2 }}>
                             <MenuIcon />
                         </IconButton>
+                        <Link href="/">
+                            <Button color="inherit">Home</Button>
+                        </Link>
                     </Box>
 
                     <Box 
@@ -75,13 +119,15 @@ export default function Hotbar() {
                             </SearchIconWrapper>
                             <StyledInputBase
                                 placeholder="Search…"
+                                onKeyDown={handleKeyDown}
+                                value={query}
+                                onChange={(e) => setquery(e.target.value)}
                                 inputProps={{ 'aria-label': 'search' }}
                             />
                         </Search>
                     </Box>
 
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Button color="inherit" sx={{ mr: 1 }}>Home</Button>
                         <IconButton color="inherit" sx={{ p: 0 }}>
                             <Avatar alt="Profile" src="" sx={{ width: 40, height: 40 }}>
                                 P
