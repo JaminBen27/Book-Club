@@ -1,5 +1,5 @@
 export async function loginUser({username, password,}: {username: string; password: string;}) {
-  const response = await fetch("http://localhost:8080/users/login", {
+  const response = await fetch("http://localhost:8080/users/authenticate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -13,7 +13,7 @@ export async function loginUser({username, password,}: {username: string; passwo
 }
 
 export async function addUser({username, password,}: {username: string; password: string;}) {
-  const response = await fetch("http://localhost:8080/users/addAccount", {
+  const response = await fetch("http://localhost:8080/users/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),

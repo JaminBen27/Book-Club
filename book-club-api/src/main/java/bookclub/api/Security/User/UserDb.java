@@ -1,4 +1,4 @@
-package bookclub.api.DB;
+package bookclub.api.Security.User;
 
 import org.springframework.stereotype.Service;
 import java.util.List;

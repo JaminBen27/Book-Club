@@ -11,35 +11,33 @@ interface Book {
 }
 const SearchComponent = () => {
     const [query, setquery] = useState<string>("");
+    //this is the list where all the book data will be stored
     const [book, setBooks] = useState<Book[]>([]);
 
 
     const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
+        //press enter to complete search
         if (event.key === "Enter") {
             await handleSearch();
         }
     };
     const handleSearch = async () => {
 
-        // Check if query is empty
         if (!query || query.trim() === '') {
             alert('Please enter a search query');
             return;
         }
 
         try {
-            //console.log('Searching for:', query);
-            //console.log('Full URL will be:', `http://localhost:8080/search?searchQuery=${encodeURIComponent(query)}`);
 
             const response = await searchService({query: query});
 
             if (response.status === 200) {
-                //console.log('Search results:', response.data);
                 setBooks(response.data);
                 response.data.forEach((book: Book) => {
                     console.log('Book:', book);
-                    console.log(`Title: ${book.title}, Author: ${book.author}`);
-                    console.log(`Author: ${book.author}`);
+                    console.log(`Title: ${book.title});
+                    console.log("Author": ${book.author}`);
                     console.log(book.coverid);
                 });
 
