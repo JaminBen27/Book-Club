@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import {Button, Card} from "@mui/material";
+import {searchService} from "@/services/searchService";
+import Hotbar from "@/components/hotbar";
+import Head from "next/head";
+import { useRouter } from "next/router";
+
 import { Button, Card } from "@mui/material";
 import { searchService } from "@/services/searchService";
 import { useRouter } from "next/router";
@@ -10,7 +16,6 @@ interface Book {
     author: string;
     coverid: string;
 }
-
 const SearchComponent = () => {
     const router = useRouter();
     const [query, setQuery] = useState<string>("");
@@ -32,7 +37,6 @@ const SearchComponent = () => {
             await handleSearch();
         }
     };
-
     const handleSearch = async () => {
         if (!query || query.trim() === '') {
             alert('Please enter a search query');
@@ -60,34 +64,40 @@ const SearchComponent = () => {
     };
 
     return (
-        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
-            <h1>Search Bar Example</h1>
-            {/* Search input */}
-            <input
-                type="text"
-                onKeyDown={handleKeyDown}
-                placeholder="Search..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                style={{
-                    padding: "10px",
-                    width: "300px",
-                    fontSize: "16px",
-                    marginBottom: "20px",
-                }}
-            />
-            <div>
-                <h1>Results</h1>
-                {books.map((book) => (
-                    <div key={book.key}>
-                        <h2>{book.title}</h2>
-                        <h2>{book.author}</h2>
-                        <h2>{book.coverid}</h2>
-                    </div>
-                ))}
+        <>
+            <Head>
+                <title>Search</title>
+            </Head>
+            <Hotbar />
+            <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
+                <h1>Search Bar Example</h1>
+                {/* Search input */}
+                <input
+                    type="text"
+                    onKeyDown={handleKeyDown}
+                    placeholder="Search..."
+                    value={query}
+                    onChange={(e) => setquery(e.target.value)}
+                    style={{
+                        padding: "10px",
+                        width: "300px",
+                        fontSize: "16px",
+                        marginBottom: "20px",
+                    }}
+                />
+                <div>
+                    <h1>Results </h1>
+                    {book.map((book) => (
+                        <><h2>{book.title} </h2>
+                            <h2>{book.author} </h2>
+                            <h2>{book.coverid}</h2></>
+
+                ))};
+
+                </div>
             </div>
-        </div>
+        </>
+
     );
 };
-
 export default SearchComponent;
