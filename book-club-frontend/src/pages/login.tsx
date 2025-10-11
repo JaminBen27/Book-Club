@@ -9,28 +9,37 @@ import {
   Typography,
   Box
 } from "@mui/material";
-import {createUser} from "@/services/loginService";
+import {loginUser} from "@/services/loginService";
 import Link from "next/link";
-import {router} from "next/client";
+import { useRouter } from "next/router";
 
 export default function Login() {
-    const [username,setUsername] = useState("");
-    const [password,setPassword] = useState("");
+    const router = useRouter();
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-        alert("Form submitted");
 
         try {
-            const user = await createUser({username, password});
-            console.log("created User:", user);
-            router.push({
-                pathname: "/home",
-                query: { username }});
+            const response = await loginUser({username, password});
 
-        } catch (err) {
-            console.error(err);
+            if (response.status == 200) {
+                alert(`Welcome ${response.username}`);
+
+                router.push({
+                    pathname: "/home",
+                    query: { username: response.username }
+                })
+            } else {
+                alert("Login failed, please try again.");
+            }
         }
-    }
+        catch (error) {
+            console.error("Error during login:", error);
+            alert("An error occurred. Please try again later.");
+        }
+    }   
 
     return (
         <>

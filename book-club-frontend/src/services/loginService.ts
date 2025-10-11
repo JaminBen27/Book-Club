@@ -1,15 +1,27 @@
-const API_URL = "http://localhost:8080/login";
-
-export async function createUser(data: { username: string; password: string }) {
-  const response = await fetch(API_URL, {
+export async function loginUser({username, password,}: {username: string; password: string;}) {
+  const response = await fetch("http://localhost:8080/users/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: JSON.stringify({ username, password }),
   });
 
   if (!response.ok) {
-    throw new Error("Failed to create user");
+    throw new Error("Error making request");
   }
-  return await response.json();
 
+  return response.json();
+}
+
+export async function addUser({username, password,}: {username: string; password: string;}) {
+  const response = await fetch("http://localhost:8080/users/addAccount", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Error making request");
+  }
+
+  return response.json();
 }

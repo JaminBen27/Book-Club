@@ -14,10 +14,26 @@ import Link from "next/link";
 import {router} from "next/client";
 
 export default function CreateAccount() {
+    const router = useRouter();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+   
     const handleSubmit = async (event: React.FormEvent) => {
-        
+        event.preventDefault();
+   
+        try {
+            const response = await addUser({username, password});
+
+            if (response.status == 200) {
+                alert(`Account created for ${response.username}`);
+
+                router.push("/login");
+            }
+        }
+        catch (error) {
+            console.error("Error during login:", error);
+            alert("An error occurred. Please try again later.");
+        }
     }
 
     return (
