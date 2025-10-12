@@ -1,14 +1,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import {Button, Card} from "@mui/material";
-import {searchService} from "@/services/searchService";
 import Hotbar from "@/components/hotbar";
 import Head from "next/head";
-import { useRouter } from "next/router";
-
-import { Button, Card } from "@mui/material";
 import { searchService } from "@/services/searchService";
 import { useRouter } from "next/router";
+// import {set} from "immer/src/utils/common";
 
 interface Book {
     key: string;
@@ -19,7 +15,7 @@ interface Book {
 const SearchComponent = () => {
     const router = useRouter();
     const [query, setQuery] = useState<string>("");
-    const [books, setBooks] = useState<Book[]>([]);
+    const [book, setBook] = useState<Book[]>([]);
 
     // Check for authentication on mount (client-side only)
     useEffect(() => {
@@ -47,7 +43,7 @@ const SearchComponent = () => {
             const response = await searchService({ query: query });
 
             if (response.status === 200) {
-                setBooks(response.data);
+                setBook(response.data);
                 response.data.forEach((book: Book) => {
                     console.log('Book:', book);
                     console.log(`Title: ${book.title}`);
@@ -77,7 +73,7 @@ const SearchComponent = () => {
                     onKeyDown={handleKeyDown}
                     placeholder="Search..."
                     value={query}
-                    onChange={(e) => setquery(e.target.value)}
+                    onChange={(e) => setQuery(e.target.value)}
                     style={{
                         padding: "10px",
                         width: "300px",
