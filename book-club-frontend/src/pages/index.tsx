@@ -12,6 +12,7 @@ import styles from "@/styles/Home.module.css";
 import Link from "next/link";
 import { addToCounter } from "@/utils/slices/sampleSlice";
 import { useAppDispatch, useAppSelector } from "@/utils/redux";
+import Hotbar from "@/components/hotbar";
 
 export default function HomePage() {
   // Global state
@@ -46,6 +47,8 @@ export default function HomePage() {
       </Head>
 
       <main>
+        <Hotbar />
+        
         <Stack sx={{ paddingTop: 2 }} alignItems="center" gap={2}>
           <Card sx={{ width: 600 }} elevation={4}>
             <CardContent>

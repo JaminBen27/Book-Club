@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import {
@@ -12,11 +12,24 @@ import {
 import {router} from "next/client";
 
 export default function Home() {
-    const { username } = router.query;
+    const [username, setUsername] = useState("");
+
+    useEffect(() => {
+        // Get username from localStorage when component mounts
+        const storedUsername = localStorage.getItem("username");
+        if (storedUsername) {
+            setUsername(storedUsername);
+        }
+    }, []);
+    const handleLogout = ()=> {
+        localStorage.removeItem("token");
+        localStorage.removeItem("username");
+        router.push("/login");
+    }
     return (
         <>
             <Head>
-                <title>Profile</title>
+                <title>Home</title>
             </Head>
 
             <main>
@@ -29,10 +42,20 @@ export default function Home() {
                             <Typography variant="body1" color="text.secondary" align="center">
                                 Welcome {username}!
                             </Typography>
+                            <Button
+                                variant="contained"
+                                color="error"
+                                onClick={handleLogout}
+                                fullWidth
+                                sx={{ mt: 2 }}
+                            >
+                                Logout
+                            </Button>
                         </CardContent>
                     </Card>
                 </Stack>
             </main>
         </>
+
     );
 }
