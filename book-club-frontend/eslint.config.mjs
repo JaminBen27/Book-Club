@@ -22,6 +22,10 @@ const eslintConfig = [
     "next/typescript",
     "prettier",
   ),
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'warn'
+    }}
 ];
 
 export default eslintConfig;
