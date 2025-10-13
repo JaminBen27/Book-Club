@@ -1,17 +1,31 @@
 import React, { useState } from "react";
 import Head from "next/head";
 import {
-  Button,
-  Card,
-  CardContent,
-  Stack,
-  TextField,
-  Typography,
-  Box
+    Button,
+    Card,
+    CardContent,
+    Stack,
+    TextField,
+    Typography,
+    Box
 } from "@mui/material";
-import {loginUser} from "@/services/loginService";
 import Link from "next/link";
 import { useRouter } from "next/router";
+
+// Helper function at the top of the file
+async function loginUser(username: string, password: string) {
+    const response = await fetch("http://localhost:8080/users/authenticate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+    });
+
+    if (!response.ok) {
+        throw new Error(`Login failed: ${response.status}`);
+    }
+
+    return response.json();
+}
 
 export default function Login() {
     const router = useRouter();
@@ -22,24 +36,31 @@ export default function Login() {
         event.preventDefault();
 
         try {
-            const response = await loginUser({username, password});
+            const data = await loginUser(username, password);
 
-            if (response.status == 200) {
-                alert(`Welcome ${response.username}`);
+            // Store the JWT token in localStorage
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('username', username);
 
-                router.push({
-                    pathname: "/home",
-                    query: { username: response.username }
-                })
-            } else {
-                alert("Login failed, please try again.");
+                alert(`Welcome ${data.username}`);
+
+                // Check if there's a redirect path saved
+                const redirectPath = localStorage.getItem('redirectAfterLogin');
+
+                if (redirectPath) {
+                    localStorage.removeItem('redirectAfterLogin');
+                    await router.push(redirectPath);
+                } else {
+                    router.push("/home");
+                }
             }
         }
         catch (error) {
             console.error("Error during login:", error);
             alert("An error occurred. Please try again later.");
         }
-    }   
+    }
 
     return (
         <>
@@ -61,12 +82,12 @@ export default function Login() {
                                 </Typography>
 
                                 <TextField
-                                    label="Email"
-                                    type="email"
-                                    name="email"
+                                    label="username"
+                                    type="username"
+                                    name="username"
                                     required
                                     fullWidth
-                                    value = {username}
+                                    value={username}
                                     onChange={(e) => setUsername(e.target.value)}
                                 />
 
@@ -76,7 +97,7 @@ export default function Login() {
                                     name="password"
                                     required
                                     fullWidth
-                                    value = {password}
+                                    value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                 />
                                 <Button type="submit" variant="contained" color="primary" fullWidth>

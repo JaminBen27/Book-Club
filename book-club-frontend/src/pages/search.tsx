@@ -1,11 +1,10 @@
-import React, { useState } from "react";
-import {loginUser} from "@/services/loginService";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import {Button, Card} from "@mui/material";
-import {searchService} from "@/services/searchService";
 import Hotbar from "@/components/hotbar";
 import Head from "next/head";
+import { searchService } from "@/services/searchService";
 import { useRouter } from "next/router";
+// import {set} from "immer/src/utils/common";
 
 interface Book {
     key: string;
@@ -13,60 +12,52 @@ interface Book {
     author: string;
     coverid: string;
 }
-
 const SearchComponent = () => {
-    const [query, setquery] = useState<string>("");
-    const [book, setBooks] = useState<Book[]>([]);
     const router = useRouter();
+    const [query, setQuery] = useState<string>("");
+    const [book, setBook] = useState<Book[]>([]);
+
+    // Check for authentication on mount (client-side only)
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                router.push('/login');
+            }
+        }
+    }, [router]);
 
     const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
+        // Press enter to complete search
         if (event.key === "Enter") {
             await handleSearch();
         }
     };
-
     const handleSearch = async () => {
-
-        // Check if query is empty
         if (!query || query.trim() === '') {
             alert('Please enter a search query');
             return;
         }
 
-        router.push(`/search-results?query=${encodeURIComponent(query)}`);
+        try {
+            const response = await searchService({ query: query });
 
-        // try {
-        //     //console.log('Searching for:', query);
-        //     //console.log('Full URL will be:', `http://localhost:8080/search?searchQuery=${encodeURIComponent(query)}`);
-
-        //     const response = await searchService({query: query});
-
-        //     if (response.status === 200) {
-        //         //console.log('Search results:', response.data);
-        //         setBooks(response.data);
-        //         response.data.forEach((book: Book) => {
-        //             console.log('Book:', book);
-        //             console.log(`Title: ${book.title}, Author: ${book.author}`);
-        //             console.log(`Author: ${book.author}`);
-        //             console.log(book.coverid);
-        //         });
-
-        //     } else {
-        //         alert("Search failed, please try again.");
-        //     }
-        // } catch (error) {
-        //     console.error("Error during search:", error);
-        //     alert("An error occurred. Please try again later.");
-        // }
+            if (response.status === 200) {
+                setBook(response.data);
+                response.data.forEach((book: Book) => {
+                    console.log('Book:', book);
+                    console.log(`Title: ${book.title}`);
+                    console.log(`Author: ${book.author}`);
+                    console.log(book.coverid);
+                });
+            } else {
+                alert("Search failed, please try again.");
+            }
+        } catch (error) {
+            console.error("Error during search:", error);
+            alert("An error occurred. Please try again later.");
+        }
     };
-
-    // State to hold the search query
-
-
-    // Filtered list based on the search query
-    // const filteredItems = items.filter((item) =>
-    //     item.name.toLowerCase().includes(query.toLowerCase())
-    // );
 
     return (
         <>
@@ -82,7 +73,7 @@ const SearchComponent = () => {
                     onKeyDown={handleKeyDown}
                     placeholder="Search..."
                     value={query}
-                    onChange={(e) => setquery(e.target.value)}
+                    onChange={(e) => setQuery(e.target.value)}
                     style={{
                         padding: "10px",
                         width: "300px",
@@ -102,8 +93,7 @@ const SearchComponent = () => {
                 </div>
             </div>
         </>
-        
+
     );
 };
 export default SearchComponent;
-

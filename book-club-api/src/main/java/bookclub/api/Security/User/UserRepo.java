@@ -1,4 +1,4 @@
-package bookclub.api.DB;
+package bookclub.api.Security.User;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
