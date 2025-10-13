@@ -85,15 +85,6 @@ const SearchClubPage = () => {
             
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '15px' }}>
                 <span style={{ 
-                    backgroundColor: '#e3f2fd', 
-                    padding: '4px 8px', 
-                    borderRadius: '4px', 
-                    fontSize: '12px',
-                    color: 'blue'
-                }}>
-                    {club.genre}
-                </span>
-                <span style={{ 
                     backgroundColor: '#f3e5f5', 
                     padding: '4px 8px', 
                     borderRadius: '4px', 
@@ -109,35 +100,12 @@ const SearchClubPage = () => {
                     fontSize: '12px',
                     color: 'green'
                 }}>
-                    {club.size} ({club.memberCount}/{club.maxMembers} members)
+                    {club.memberCount} members
                 </span>
-                {club.isOnline && (
-                    <span style={{ 
-                        backgroundColor: '#fff3e0', 
-                        padding: '4px 8px', 
-                        borderRadius: '4px', 
-                        fontSize: '12px',
-                        color: 'orange'
-                    }}>
-                        Online
-                    </span>
-                )}
-                {club.isInPerson && (
-                    <span style={{ 
-                        backgroundColor: '#e0f2f1', 
-                        padding: '4px 8px', 
-                        borderRadius: '4px', 
-                        fontSize: '12px',
-                        color: 'teal'
-                    }}>
-                        In-Person
-                    </span>
-                )}
             </div>
 
             <div style={{ fontSize: '14px', color: 'grey', marginBottom: '10px' }}>
-                <strong>Organizer:</strong> {club.organizer} | 
-                <strong> Meeting:</strong> {club.meetingDay} at {club.meetingTime} ({club.meetingFrequency})
+                <strong>Meeting:</strong> {club.meetingDay} at {club.meetingTime} ({club.meetingFrequency})
             </div>
 
             {club.currentBook && (
@@ -146,19 +114,6 @@ const SearchClubPage = () => {
                 </div>
             )}
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-                {club.tags.map(tag => (
-                    <span key={tag} style={{ 
-                        backgroundColor: 'white', 
-                        padding: '2px 6px', 
-                        borderRadius: '3px', 
-                        fontSize: '11px',
-                        color: 'grey'
-                    }}>
-                        #{tag}
-                    </span>
-                ))}
-            </div>
         </div>
     );
 
@@ -176,7 +131,7 @@ const SearchClubPage = () => {
                     <input
                         type="text"
                         onKeyDown={handleKeyDown}
-                        placeholder="Search clubs by name, description, organizer, or tags..."
+                        placeholder="Search clubs by name, description, or current book..."
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         style={{
@@ -234,19 +189,6 @@ const SearchClubPage = () => {
                         
                         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "15px", marginBottom: "15px" }}>
                             <div>
-                                <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>Genre:</label>
-                                <select
-                                    value={filters.genre || ""}
-                                    onChange={(e) => handleFilterChange('genre', e.target.value || undefined)}
-                                >
-                                    <option value="">All Genres</option>
-                                    {filterOptions.genres.map((genre: string) => (
-                                        <option key={genre} value={genre}>{genre}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
                                 <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>Location:</label>
                                 <select
                                     value={filters.location || ""}
@@ -255,19 +197,6 @@ const SearchClubPage = () => {
                                     <option value="">All Locations</option>
                                     {filterOptions.locations.map((location: string) => (
                                         <option key={location} value={location}>{location}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>Size:</label>
-                                <select
-                                    value={filters.size || ""}
-                                    onChange={(e) => handleFilterChange('size', e.target.value || undefined)}
-                                >
-                                    <option value="">All Sizes</option>
-                                    {filterOptions.sizes.map((size: string) => (
-                                        <option key={size} value={size}>{size.charAt(0).toUpperCase() + size.slice(1)}</option>
                                     ))}
                                 </select>
                             </div>
@@ -286,24 +215,6 @@ const SearchClubPage = () => {
                             </div>
                         </div>
 
-                        <div style={{ display: "flex", gap: "10px", marginBottom: "15px" }}>
-                            <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                                <input
-                                    type="checkbox"
-                                    checked={filters.isOnline === true}
-                                    onChange={(e) => handleFilterChange('isOnline', e.target.checked ? true : undefined)}
-                                />
-                                Online Only
-                            </label>
-                            <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                                <input
-                                    type="checkbox"
-                                    checked={filters.isInPerson === true}
-                                    onChange={(e) => handleFilterChange('isInPerson', e.target.checked ? true : undefined)}
-                                />
-                                In-Person Only
-                            </label>
-                        </div>
 
                         <button
                             onClick={clearFilters}
