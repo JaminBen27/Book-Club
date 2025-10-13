@@ -44,9 +44,11 @@ export default function Club() {
                                 Create a Club
                             </Button>
                         </Link>
-                        <Button variant="text" color="info">
-                            Find a Club
-                        </Button>
+                        <Link href="/search_club">
+                            <Button variant="text" color="info">
+                                Find a Club
+                            </Button>
+                        </Link>
                     </Stack>
                     
                     {/* Empty table for future club data */}

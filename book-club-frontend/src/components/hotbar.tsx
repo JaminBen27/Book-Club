@@ -102,6 +102,7 @@ export default function Hotbar() {
                         <Link href="/">
                             <Button color="inherit">Home</Button>
                         </Link>
+                    
                     </Box>
 
                     <Box 
