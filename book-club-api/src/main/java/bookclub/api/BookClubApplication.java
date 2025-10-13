@@ -6,7 +6,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
-@EnableJpaRepositories(basePackages = "bookclub.api.Security.User")
+@EnableJpaRepositories(basePackages = {"bookclub.api"})
 
 public class BookClubApplication {
 	public static void main(String[] args) {

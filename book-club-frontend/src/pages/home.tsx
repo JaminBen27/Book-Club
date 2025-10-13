@@ -1,6 +1,5 @@
-import React, {useEffect, useState} from "react";
+import React, { useState } from "react";
 import Head from "next/head";
-import { useRouter } from "next/router";
 import {
     Button,
     Card,
@@ -9,53 +8,86 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
+import styles from "@/styles/Home.module.css";
+import Link from "next/link";
+import { addToCounter } from "@/utils/slices/sampleSlice";
+import { useAppDispatch, useAppSelector } from "@/utils/redux";
+import Hotbar from "@/components/hotbar";
 import {router} from "next/client";
 
-export default function Home() {
-    const [username, setUsername] = useState("");
+export default function HomePage() {
+    // Global state
+    const count = useAppSelector((state) => state.sample.count);
+    const dispatch = useAppDispatch();
 
-    useEffect(() => {
-        // Get username from localStorage when component mounts
-        const storedUsername = localStorage.getItem("username");
-        if (storedUsername) {
-            setUsername(storedUsername);
-        }
-    }, []);
+    // Local state
+    const [textValue, setTextValue] = useState("");
+
+    // Callback functions
+    const onButtonPress = () => {
+        alert("You pressed a button!");
+    };
+
+    const onOtherButtonPress = () => {
+        alert(`The text field says this: ${textValue}`);
+    };
+
+    const incrementCounter = () => {
+        dispatch(addToCounter(1));
+    };
+
+    const decrementCounter = () => {
+        dispatch(addToCounter(-1));
+    };
     const handleLogout = ()=> {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
         router.push("/login");
     }
+    // Page content
     return (
         <>
             <Head>
-                <title>Home</title>
+                <title>Home Page</title>
             </Head>
 
             <main>
-                <Stack sx={{ paddingTop: 5 }} alignItems="center" gap={2}>
+                <Hotbar />
+
+                <Stack sx={{ paddingTop: 2 }} alignItems="center" gap={2}>
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h3" align="center">
-                                Home
+                                Word Up
                             </Typography>
                             <Typography variant="body1" color="text.secondary" align="center">
-                                Welcome {username}!
+                                by the Sherlock Homies
                             </Typography>
-                            <Button
-                                variant="contained"
-                                color="error"
-                                onClick={handleLogout}
-                                fullWidth
-                                sx={{ mt: 2 }}
-                            >
-                                Logout
-                            </Button>
                         </CardContent>
                     </Card>
+                    <Stack alignItems="center" gap={2} sx={{ paddingTop: 15 }}>
+
+                        {/* Here is a link to another page */}
+
+                        <Link href="/clubs">
+                            <Button variant="contained" color="success">
+                                Clubs
+                            </Button>
+                        </Link>
+
+                        <Button
+                            variant="contained"
+                            color="error"
+                            onClick={handleLogout}
+                            fullWidth
+                            sx={{ mt: 2 }}
+                        >
+                            Logout
+                        </Button>
+
+                    </Stack>
                 </Stack>
             </main>
         </>
-
     );
 }

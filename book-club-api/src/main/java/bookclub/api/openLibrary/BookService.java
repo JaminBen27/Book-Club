@@ -15,7 +15,7 @@ public class BookService {
         //https://openlibrary.org/search.json?q=brandon+sanderson&limit=3
         //https://covers.openlibrary.org/b/id/14658160-M.jpg
         String response = webClient.get()
-                .uri("/search.json?q="+subject+"&limit=3")//"/search.json?q="+subject)//+"&limit="+limit)
+                .uri("/search.json?q="+subject+"&limit=10")//"/search.json?q="+subject)//+"&limit="+limit)
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .bodyToMono(String.class)
