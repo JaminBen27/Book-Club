@@ -47,14 +47,10 @@ const SearchClubPage = () => {
                 query: query.trim() || undefined,
                 ...filters
             };
-
             const response = await clubSearchService(searchFilters);
             
-            if (response.status === 200) {
-                setClubs(response.data);
-            } else {
-                alert("Search failed, please try again.");
-            }
+            setClubs(response.data);
+            
         } catch (error) {
             console.error("Error during search:", error);
             alert("An error occurred. Please try again later.");
@@ -93,7 +89,7 @@ const SearchClubPage = () => {
                     padding: '4px 8px', 
                     borderRadius: '4px', 
                     fontSize: '12px',
-                    color: '#1976d2'
+                    color: 'blue'
                 }}>
                     {club.genre}
                 </span>
@@ -102,7 +98,7 @@ const SearchClubPage = () => {
                     padding: '4px 8px', 
                     borderRadius: '4px', 
                     fontSize: '12px',
-                    color: '#7b1fa2'
+                    color: 'purple'
                 }}>
                     {club.location}
                 </span>
@@ -111,7 +107,7 @@ const SearchClubPage = () => {
                     padding: '4px 8px', 
                     borderRadius: '4px', 
                     fontSize: '12px',
-                    color: '#388e3c'
+                    color: 'green'
                 }}>
                     {club.size} ({club.memberCount}/{club.maxMembers} members)
                 </span>
@@ -121,7 +117,7 @@ const SearchClubPage = () => {
                         padding: '4px 8px', 
                         borderRadius: '4px', 
                         fontSize: '12px',
-                        color: '#f57c00'
+                        color: 'orange'
                     }}>
                         Online
                     </span>
@@ -132,20 +128,20 @@ const SearchClubPage = () => {
                         padding: '4px 8px', 
                         borderRadius: '4px', 
                         fontSize: '12px',
-                        color: '#00695c'
+                        color: 'teal'
                     }}>
                         In-Person
                     </span>
                 )}
             </div>
 
-            <div style={{ fontSize: '14px', color: '#666', marginBottom: '10px' }}>
+            <div style={{ fontSize: '14px', color: 'grey', marginBottom: '10px' }}>
                 <strong>Organizer:</strong> {club.organizer} | 
                 <strong> Meeting:</strong> {club.meetingDay} at {club.meetingTime} ({club.meetingFrequency})
             </div>
 
             {club.currentBook && (
-                <div style={{ fontSize: '14px', color: '#666', marginBottom: '10px' }}>
+                <div style={{ fontSize: '14px', color: 'grey', marginBottom: '10px' }}>
                     <strong>Current Book:</strong> {club.currentBook}
                 </div>
             )}
@@ -153,11 +149,11 @@ const SearchClubPage = () => {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
                 {club.tags.map(tag => (
                     <span key={tag} style={{ 
-                        backgroundColor: '#f5f5f5', 
+                        backgroundColor: 'white', 
                         padding: '2px 6px', 
                         borderRadius: '3px', 
                         fontSize: '11px',
-                        color: '#666'
+                        color: 'grey'
                     }}>
                         #{tag}
                     </span>
@@ -199,12 +195,12 @@ const SearchClubPage = () => {
                         style={{
                             padding: "12px 24px",
                             fontSize: "16px",
-                            backgroundColor: loading ? "#ccc" : "#007bff",
+                            backgroundColor: loading ? "#777" : "blue",
                             color: "white",
                             border: "none",
                             borderRadius: "4px",
-                            cursor: loading ? "not-allowed" : "pointer",
-                            marginRight: "10px"
+                            marginRight: "10px",
+                            cursor: loading ? "not-allowed" : "pointer"
                         }}
                     >
                         {loading ? "Searching..." : "Search"}
@@ -214,7 +210,7 @@ const SearchClubPage = () => {
                         style={{
                             padding: "12px 24px",
                             fontSize: "16px",
-                            backgroundColor: "#6c757d",
+                            backgroundColor: "grey",
                             color: "white",
                             border: "none",
                             borderRadius: "4px",
@@ -314,7 +310,7 @@ const SearchClubPage = () => {
                             style={{
                                 padding: "8px 16px",
                                 fontSize: "14px",
-                                backgroundColor: "#dc3545",
+                                backgroundColor: "red",
                                 color: "white",
                                 border: "none",
                                 borderRadius: "4px",
@@ -331,24 +327,9 @@ const SearchClubPage = () => {
                         Results {clubs.length > 0 && `(${clubs.length} clubs found)`}
                     </h2>
                     
-                    {loading ? (
-                        <div style={{ textAlign: "center", padding: "40px" }}>
-                            <div style={{ fontSize: "18px", color: "#666" }}>Searching for clubs...</div>
-                        </div>
-                    ) : clubs.length === 0 && !loading ? (
-                        <div style={{ textAlign: "center", padding: "40px" }}>
-                            <div style={{ fontSize: "18px", color: "#666" }}>
-                                {Object.keys(filters).length > 0 || query ? 
-                                    "No clubs found matching your criteria. Try adjusting your filters." : 
-                                    "Enter a search term or adjust filters to find book clubs."
-                                }
-                            </div>
-                        </div>
-                    ) : (
-                        clubs.map((club) => (
-                            <ClubCard key={club.id} club={club} />
-                        ))
-                    )}
+                    {clubs.map((club) => (
+                        <ClubCard key={club.id} club={club} />
+                    ))}
                 </div>
             </div>
         </>
