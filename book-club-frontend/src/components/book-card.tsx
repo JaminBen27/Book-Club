@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Card, CardActionArea, CardContent, CardMedia, Typography } from "@mui/material";
+import { Box, Card, CardActionArea, CardContent, CardMedia, Typography } from "@mui/material";
 
 type Props = {
   title: string;
@@ -19,17 +19,28 @@ export default function BookCard({ title, author, coverurl, onClick }: Props) {
   const [imgSrc, setImgSrc] = React.useState<string>(normalize(coverurl));
 
   return (
-    <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }} elevation={2}>
-      <CardActionArea onClick={onClick} sx={{ height: "100%" }}>
-        <CardMedia
-          component="img"
-          src={imgSrc}
-          height="220"
-          alt={`${title} cover`}
-          onError={() => setImgSrc("/placeholder.png")}
-          style={{ objectFit: "cover" }}
-        />
-        <CardContent>
+    <Card sx={{ height: 360, width: 200, display: "flex", flexDirection: "column" }} elevation={2}>
+      <CardActionArea onClick={onClick} sx={{ display: "flex", flexDirection: "column", alignItems: "stretch", height: "100%" }}>
+        <Box
+          sx={{
+            position: "relative",
+            width: "100%",
+            aspectRatio: "3 / 4",
+            overflow: "hidden",
+          }}
+        
+        >
+          <CardMedia
+            component="img"
+            src={imgSrc}
+            height="220"
+            alt={`${title} cover`}
+            onError={() => setImgSrc("/placeholder.png")}
+            style={{ objectFit: "cover" }}
+          />
+        </Box>
+        
+        <CardContent sx={{ flexGrow: 1, width: "100%", p: 1.5 }}>
           <Typography variant="subtitle1" fontWeight={700} gutterBottom noWrap>
             {title}
           </Typography>
