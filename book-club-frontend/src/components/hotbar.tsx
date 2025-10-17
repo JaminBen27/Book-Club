@@ -127,9 +127,8 @@ export default function Hotbar() {
                             />
                         </Search>
                     </Box>
-
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <IconButton color="inherit" sx={{ p: 0 }}>
+                        <IconButton color="inherit" sx={{ p: 0 }} href="/profile">
                             <Avatar alt="Profile" src="" sx={{ width: 40, height: 40 }}>
                                 P
                             </Avatar>

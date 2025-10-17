@@ -39,7 +39,7 @@ export default function Club() {
                     </Card>
 
                     <Stack direction="row" spacing={2} justifyContent="center">
-                        <Link href="/createclub">
+                        <Link href="/createClub">
                             <Button variant="text" color="info">
                                 Create a Club
                             </Button>
