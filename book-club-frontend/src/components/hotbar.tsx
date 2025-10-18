@@ -99,9 +99,6 @@ export default function Hotbar() {
                         <IconButton edge="start" color="inherit" aria-label="menu" sx={{ mr: 2 }}>
                             <MenuIcon />
                         </IconButton>
-                        <Link href="/">
-                            <Button color="inherit">Home</Button>
-                        </Link>
                     
                     </Box>
 
@@ -113,7 +110,7 @@ export default function Hotbar() {
                             width: { xs: '70%', sm: '60%', md: '50%' },
                             maxWidth: 560,
                             }}
-                        >
+                    >
                         <Search>
                             <SearchIconWrapper>
                                 <SearchIcon />

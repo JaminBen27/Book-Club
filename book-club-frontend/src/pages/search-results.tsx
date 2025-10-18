@@ -12,6 +12,8 @@ interface Book {
     coverid?: string | null;
 }
 
+const getID = (key: string) => key.trim().replace(/\/+$/, "").split("/").pop()!;
+
 function LoadingSpinner() {
   return (
     <Box sx={{ minHeight: 300, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -61,7 +63,11 @@ export default function SearchResults() {
                                   title={b.title}
                                   author={b.author}
                                   coverurl={b.coverid ?? undefined}
-                                  // onClick={() => router.push(`/book/${b.key}`)}   REDIRECT TO BOOK INFO
+
+                                  onClick={() => {
+                                    sessionStorage.setItem("selectedBook", JSON.stringify(b)); // This is caching I think???
+                                    router.push(`/book/${getID(b.key)}`);
+                                  }}
                               />
                           </Grid>
                       ))}

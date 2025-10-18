@@ -11,7 +11,6 @@
 //       headers: { "Content-Type": "application/json" },
 //       body: JSON.stringify({ username, password }),
 //     });
-//
 //     if (!response.ok) {
 //       console.error("Login failed with status:", response.status);
 //       return {
@@ -20,9 +19,7 @@
 //         username: null,
 //       };
 //     }
-//
 //     const data = await response.json();
-//
 //     return {status: 200, token: data.token, username: data.username, ...data,};
 //   } catch (error) {
 //     console.error("Network error during login:", error);
@@ -33,7 +30,7 @@
 //     };
 //   }
 // }
-//
+
 // export async function addUser({
 //                                 username,
 //                                 password,
@@ -47,7 +44,7 @@
 //       headers: { "Content-Type": "application/json" },
 //       body: JSON.stringify({ username, password }),
 //     });
-//
+
 //     if (!response.ok) {
 //       console.error("Registration failed with status:", response.status);
 //       return {
@@ -55,9 +52,9 @@
 //         message: null,
 //       };
 //     }
-//
+
 //     const data = await response.json();
-//
+
 //     return {
 //       status: 200,
 //       ...data,
