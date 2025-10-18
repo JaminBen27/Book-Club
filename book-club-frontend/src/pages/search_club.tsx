@@ -16,6 +16,21 @@ const SearchClubPage = () => {
     const [filters, setFilters] = useState<ClubSearchFilters>({});
     const [filterOptions, setFilterOptions] = useState<any>(null);
 
+    // Search function (Can copy paste for different attributes)
+    async function searchClub(clubName: String) {
+        const response = await fetch("http://localhost:8080/get/bookClub", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ clubName })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Login failed: ${response.status}`);
+        }
+
+        return response.json();
+    }
+
     // Check for authentication on mount (client-side only)
     useEffect(() => {
         if (typeof window !== 'undefined') {
