@@ -1,9 +1,17 @@
-import { BookClub, mockBookClubs } from '@/data/mockClubs';
+// services/clubSearchService.ts
 
 export interface ClubSearchFilters {
     query?: string;
+    name?: string;
     location?: string;
-    meetingFrequency?: string;
+}
+
+export interface BookClub {
+    id: number;
+    name: string;
+    description: string;
+    location: string;
+    meetingSchedule: string;
 }
 
 export interface ClubSearchResponse {
@@ -13,47 +21,32 @@ export interface ClubSearchResponse {
     filters: ClubSearchFilters;
 }
 
-
 export async function clubSearchService(filters: ClubSearchFilters = {}): Promise<ClubSearchResponse> {
+    const params = new URLSearchParams();
 
+    if (filters.query) params.append("query", filters.query);
+    if (filters.name) params.append("name", filters.name);
+    if (filters.location) params.append("location", filters.location);
 
-    let filteredClubs = [...mockBookClubs];
+    const response = await fetch(`/api/bookclubs/search?${params.toString()}`, {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json",
+            // Add auth headers here if needed, like:
+            // Authorization: `Bearer ${token}`
+        },
+    });
 
-    // Apply text search
-    if (filters.query && filters.query.trim() !== '') {
-        const query = filters.query.toLowerCase();
-        filteredClubs = filteredClubs.filter(club => 
-            club.name.toLowerCase().includes(query) ||
-            club.description.toLowerCase().includes(query) ||
-            club.currentBook?.toLowerCase().includes(query)
-        );
+    if (!response.ok) {
+        throw new Error(`Failed to fetch clubs: ${response.statusText}`);
     }
 
-    if (filters.location) {
-        filteredClubs = filteredClubs.filter(club => 
-            club.location.toLowerCase().includes(filters.location!.toLowerCase())
-        );
-    }
-    if (filters.meetingFrequency) {
-        filteredClubs = filteredClubs.filter(club => club.meetingFrequency === filters.meetingFrequency);
-    }
-
+    const data = await response.json();
 
     return {
-        status: 200,
-        data: filteredClubs,
-        total: filteredClubs.length,
-        filters
-    };
-}
-
-// Helper function to get available filter options
-export function getFilterOptions() {
-    const locations = [...new Set(mockBookClubs.map(club => club.location))];
-    const meetingFrequencies = [...new Set(mockBookClubs.map(club => club.meetingFrequency))];
-
-    return {
-        locations,
-        meetingFrequencies
+        status: response.status,
+        data: data.clubs || data,  // depends on your backend format
+        total: data.total || data.length,
+        filters,
     };
 }

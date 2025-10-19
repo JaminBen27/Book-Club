@@ -1,164 +1,125 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import Head from "next/head";
 import {
-    Button,
-    Card,
-    CardContent,
-    Stack,
-    TextField,
-    Typography,
-    Box,
-    Autocomplete
+  Box,
+  Button,
+  TextField,
+  Typography,
+  Autocomplete,
+  CircularProgress,
 } from "@mui/material";
-import Link from "next/link";
-import { group } from "console";
 
-export default function CreateClub() {
-    const router = useRouter();
-    const [clubName, setName] = useState("");
-    const [description, setDescription] = useState("");
-    const [currentBook, setCurrBook] = useState<{ label: string } | null>(null);
-    const [members, setMembers] = useState<{label: string }[]>([]);
+interface BookOption {
+  id: number;
+  title: string;
+}
 
-    //Hardcoded books for testing
-    const bookOptions = [
-        {label: "The Great Gatsby"},
-        {label: "The Book Thief"},
-        {label: "Flowers For Algernon"}
-    ];
+export default function CreateClubPage() {
+  const router = useRouter();
 
-    //Hardcoded users for testing
-    const users = [
-        {label: "Mac"},
-        {label: "Faith"},
-        {label: "Emily"},
-        {label: "Ben"},
-        {label: "Anjan"}
-    ]
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [location, setLocation] = useState("");
+  const [schedule, setSchedule] = useState("");
+  const [error, setError] = useState<string>("");
 
-    const createClub = () => {
-        router.push("/clubs");
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!name.trim() || !description.trim() || !location.trim() || !schedule.trim()) {
+      setError("Please fill out all required fields.");
+      return;
     }
 
-    const handleSubmit = async (event: React.FormEvent) => {
-        event.preventDefault();
+    const clubPayload = {
+      name,
+      description,
+      location,
+      schedule
+    };
 
-        try {
-            const response = await fetch("http://localhost:8080/create/bookClub", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ clubName, description, currentBook }),
-            });
+    try {
+      const response = await fetch("http://localhost:3000/createClub", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(clubPayload),
+      });
 
-            if (!response.ok) {
-                alert(`Registration failed: ${response.status}`);
-                return;
-            }
+      if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || `Failed to create club (${response.status})`);
+      }
 
-            const data = await response.json();
-            alert(`Group: ${clubName} created.`);
-            router.push("/clubs");
-        }
-        catch (error) {
-            console.error("Error during registration:", error);
-            alert("An error occurred. Please try again later.");
-        }
+      alert("Book club created successfully!");
+      router.push("/clubs");
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred.");
     }
+  };
 
-    //Define a get books function
+  return (
+    <Box
+      component="form"
+      onSubmit={handleSubmit}
+      sx={{
+        maxWidth: 700,
+        margin: "0 auto",
+        padding: 4,
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+        color: "white",
+      }}
+    >
+      <Typography variant="h4" component="h1" gutterBottom>
+        Create a Book Club
+      </Typography>
 
-    return (
-        <Box sx={{height: "100vh", display: "flex", flexDirection: "column", padding: 2}}>
-            <Box sx={{flex: "15%", border: "2px solid blue", alignContent: "center"}}>
-                <TextField 
-                    fullWidth 
-                    multiline
-                    label="Group Name"
-                    value={clubName}
-                    onChange={(e) => setName(e.target.value)}
-                />
-            </Box>
-       
-            <Box sx={{flex: "85%", display: "flex", flexDirection: "row", border: "2px solid red"}}>
+      {error && (
+        <Typography color="error" variant="body1">
+          {error}
+        </Typography>
+      )}
 
-                <Box sx={{flex: "40%", pr: 2}}>
-                    <Box sx={{
-                        width: "100%",
-                        height: 400,
-                        border: "2px dashed grey",
-                        display: "flex",
-                        pb: 2,
-                        justifyContent: "center",
-                        alignContent: "center",
-                        textAlign: "center"
-                    }}>
-                        <Typography 
-                            color="text.primary">Add Image
-                        </Typography>
-                    </Box>
+      <TextField
+        label="Club Name"
+        variant="outlined"
+        fullWidth
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+      />
 
-                </Box>
+      <TextField
+        label="Description"
+        variant="outlined"
+        fullWidth
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        required
+      />
 
+    <TextField
+        label="Location"
+        variant="outlined"
+        fullWidth
+        value={location}
+        onChange={(e) => setLocation(e.target.value)}
+        required
+      />   
+      <TextField
+        label="Schedule"
+        variant="outlined"
+        fullWidth
+        value={schedule}
+        onChange={(e) => setSchedule(e.target.value)}
+        required
+      />
 
-                <Box sx={{flex: "60%"}}>
-                    
-                    <Box sx={{pt: 2, pb: 2}}>
-                        <Autocomplete
-                            options={bookOptions}
-                            getOptionLabel={(option) => option.label}
-                            value={currentBook}
-                            renderInput={(args) => <TextField {...args} label="Select Book"/>}
-                            onChange={(
-                                event: React.SyntheticEvent,
-                                selectedOption: { label: string } | null
-                            ) => setCurrBook(selectedOption)}
-                        />
-                    </Box>
-                    
-                    <Box sx={{pt: 1, pb: 2}}>
-                        <Autocomplete
-                            multiple
-                            options={users}
-                            getOptionLabel={(option) => option.label}
-                            value={members}
-                            renderInput={(args) => <TextField {...args} label="Select Members"/>}
-                            onChange={(
-                                event: React.SyntheticEvent,
-                                selectedOptions: { label: string }[]
-                            ) => setMembers(selectedOptions)}
-                        />
-                    </Box>
-                    
-                    <Box sx={{pt: 1, pb: 2}}>
-                        <TextField
-                            label="Description"
-                            multiline
-                            minRows={4}
-                            fullWidth
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                        />
-                    </Box>
-                    
-                    <Box sx={{pt: 1, display: "flex", alignContent: "center", justifyContent: "center"}}>
-                        <Button color="info" onClick={createClub}>  
-                            Create Club
-                        </Button>
-                    </Box>
-
-                </Box>
-
-
-            </Box>
-
-
-        </Box>
-
-
-
-
-
-        
-    );
+      <Button type="submit" variant="contained" color="primary">
+        Create Club
+      </Button>
+    </Box>
+  );
 }

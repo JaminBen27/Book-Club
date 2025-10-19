@@ -11,12 +11,8 @@ public class BookClub {
 
     private String name;
     private String description;
-    private Long currBookId;
     private String location;
-    private Integer memberCount;
-    private String meetingFrequency;
-    private String meetingDay;
-    private String meetingTime;
+    private String meetingSchedule;
 
     public Long getId() {
         return id;
@@ -42,14 +38,6 @@ public class BookClub {
         this.description = description;
     }
 
-    public Long getCurrBookId() {
-        return currBookId;
-    }
-
-    public void setCurrBookId(Long currBookId) {
-        this.currBookId = currBookId;
-    }
-
     public String getLocation() {
         return location;
     }
@@ -58,35 +46,11 @@ public class BookClub {
         this.location = location;
     }
 
-    public Integer getMemberCount() {
-        return memberCount;
+    public String getMeetingSchedule() {
+        return meetingSchedule;
     }
 
-    public void setMemberCount(Integer memberCount) {
-        this.memberCount = memberCount;
-    }
-
-    public String getMeetingFrequency() {
-        return meetingFrequency;
-    }
-
-    public void setMeetingFrequency(String meetingFrequency) {
-        this.meetingFrequency = meetingFrequency;
-    }
-
-    public String getMeetingDay() {
-        return meetingDay;
-    }
-
-    public void setMeetingDay(String meetingDay) {
-        this.meetingDay = meetingDay;
-    }
-
-    public String getMeetingTime() {
-        return meetingTime;
-    }
-
-    public void setMeetingTime(String meetingTime) {
-        this.meetingTime = meetingTime;
+    public void setMeetingSchedule(String meetingSchedule) {
+        this.meetingSchedule = meetingSchedule;
     }
 }
