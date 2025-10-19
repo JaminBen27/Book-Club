@@ -3,13 +3,23 @@ import { useRouter } from "next/router";
 import { searchService } from "@/services/searchService";
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
-import { Grid, Box } from "@mui/material";
+import { Grid, Box, CircularProgress } from "@mui/material";
 
 interface Book {
     key: string;
     title: string;
     author: string;
     coverid?: string | null;
+}
+
+const getID = (key: string) => key.trim().replace(/\/+$/, "").split("/").pop()!;
+
+function LoadingSpinner() {
+  return (
+    <Box sx={{ minHeight: 300, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <CircularProgress />
+    </Box>
+  )
 }
 
 export default function SearchResults() {
@@ -42,20 +52,28 @@ export default function SearchResults() {
     return (
         <>
             <Hotbar />
-            <Box sx={{ px: 3, py: 2 }}>
-                <Grid container spacing={2}>
-                    {books.map((b) => (
-                        <Grid key={b.key}>
-                            <BookCard
-                                title={b.title}
-                                author={b.author}
-                                coverurl={b.coverid ?? undefined}
-                                // onClick={() => router.push(`/book/${b.key}`)}   REDIRECT TO BOOK INFO
-                            />
-                        </Grid>
-                    ))}
-                </Grid>
-            </Box>
+            {loading ? (
+              <LoadingSpinner />
+            ) : (
+              <Box sx={{ px: 3, py: 2 }}>
+                  <Grid container spacing={2}>
+                      {books.map((b) => (
+                          <Grid key={b.key}>
+                              <BookCard
+                                  title={b.title}
+                                  author={b.author}
+                                  coverurl={b.coverid ?? undefined}
+
+                                  onClick={() => {
+                                    sessionStorage.setItem("selectedBook", JSON.stringify(b)); // This is caching I think???
+                                    router.push(`/book/${getID(b.key)}`);
+                                  }}
+                              />
+                          </Grid>
+                      ))}
+                  </Grid>
+              </Box>
+            )}
         </>
         
       );
