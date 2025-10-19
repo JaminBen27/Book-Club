@@ -46,9 +46,31 @@ public class BookService {
             //String language = work.path("language").asText();
             books.add(new Book(key, title, author,coverid));
         }
-        for (Book book : books) {
-            //System.out.println(book.toString());
-        }
+
         return books;
+    }
+
+    public Book getBook(String bookId) throws JsonProcessingException {
+        String response = webClient.get()
+                .uri("/search.json?q=" + bookId + "&limit=1")
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode root = mapper.readTree(response);
+        JsonNode works = root.path("docs");
+
+        List<String> author = new ArrayList<>(List.of());
+        for (JsonNode s : works.path("author_name")) {
+            author.add(s.asText());
+        }
+        String key = works.path("key").asText();
+        String title = works.path("title").asText();
+        String coverid = works.path("cover_i").asText();
+        String coveridComplete = "https://covers.openlibrary.org/b/id/" + coverid + "-M.jpg";
+
+        return new Book(key, title, author, coveridComplete);
     }
 }
