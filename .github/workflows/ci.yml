@@ -10,14 +10,19 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v3
-        # unsure of how to find docker compose files in ssh on GCP
-     # - name: Cleanup
-      #  run: |
-       #   docker system prune -a -f --filter "until=24h"
+
+      - name: Cleanup
+        run: |
+          docker system prune -a -f --filter "until=24h"
 
       - name: Build
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d
+
+      #- name: JUnit Testing
+       # run: |
+        #  docker compose -f docker/ci.docker-compose.yml exec -T -w /app/book-club-api api ./gradlew test
+
       - name: Deploy
         run: |
           docker compose -f docker/ci.docker-compose.yml down

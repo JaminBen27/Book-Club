@@ -74,6 +74,11 @@ export default function HomePage() {
                                 Clubs
                             </Button>
                         </Link>
+                        <Link href="/readList">
+                            <Button variant="contained" color="success">
+                                readList
+                            </Button>
+                        </Link>
 
                         <Button
                             variant="contained"
