@@ -9,9 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/bookclubs")
+@CrossOrigin(origins = "http://localhost:3000")
 public class BookClubController {
     private final BookClubDB db;
 
@@ -21,6 +22,8 @@ public class BookClubController {
 
     @PutMapping("/create/bookClub")
     public ResponseEntity<BookClub> addClub(@RequestBody BookClub bookClub) {
+        System.out.println("ADFSKJAHSDKJFH");
+
         return ResponseEntity.ok(db.addClub(bookClub));
     }
 
@@ -31,28 +34,44 @@ public class BookClubController {
     @Autowired
     private BookClubService service;
 
-    // BookClubController.java
-    @GetMapping("/api/bookclubs/search")
-    public ResponseEntity<List<BookClub>> searchClubs(
-            @RequestParam(required = false) String query,
-            @RequestParam(required = false) String name,
-            @RequestParam(required = false) String location
-    ) {
-        List<BookClub> results = service.search(query, name, location);
+    @PostMapping("/api/bookClubs/search")
+    @CrossOrigin(origins = "http://localhost:3000")
+    public ResponseEntity<List<BookClub>> searchClubs(@RequestBody Map<String, String> filters) {
+        System.out.println("Received search request with filters: " + filters);
+
+        String query = filters.get("query");
+        String location = filters.get("location");
+
+        // Basic mock: return all clubs if no filtering logic yet
+        List<BookClub> results = brepo.findAll();
+
         return ResponseEntity.ok(results);
     }
+
+
 
     @Autowired
     private BookClubRepo brepo;
 
     @GetMapping("/api/bookClubs/filters")
-    @CrossOrigin(origins = "http://localhost:3000") // or your frontend's domain
+    @CrossOrigin(origins = "http://localhost:3000")
     public Map<String, List<String>> getFilterOptions() {
+        List<String> all = brepo.findAll().stream()
+                .map(BookClub::getLocation)
+                .collect(Collectors.toList());
+
+        System.out.println("All locations from DB: " + all);
         List<String> locations = brepo.findDistinctLocations();
 
         Map<String, List<String>> filters = new HashMap<>();
         filters.put("locations", locations);
         return filters;
+    }
+    @DeleteMapping("/api/bookClubs/clear")
+    @CrossOrigin(origins = "http://localhost:3000")
+    public ResponseEntity<Void> clearAllClubs() {
+        brepo.deleteAll();
+        return ResponseEntity.noContent().build();
     }
 
 

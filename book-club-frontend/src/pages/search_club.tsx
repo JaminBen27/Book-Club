@@ -38,7 +38,7 @@ const SearchClubPage = () => {
     useEffect(() => {
         async function fetchFilterOptions() {
             try {
-                const res = await fetch("http://localhost:3000/api/bookClubs/filters");
+                const res = await fetch("http://localhost:8080/api/bookClubs/filters");
                 const data = await res.json();
                 setFilterOptions(data);
             } catch (err) {

@@ -21,20 +21,16 @@ export interface ClubSearchResponse {
     filters: ClubSearchFilters;
 }
 
-export async function clubSearchService(filters: ClubSearchFilters = {}): Promise<ClubSearchResponse> {
-    const params = new URLSearchParams();
-
-    if (filters.query) params.append("query", filters.query);
-    if (filters.name) params.append("name", filters.name);
-    if (filters.location) params.append("location", filters.location);
-
-    const response = await fetch(`/api/bookclubs/search?${params.toString()}`, {
-        method: "GET",
+export const clubSearchService = async (
+    filters: ClubSearchFilters = {}
+): Promise<ClubSearchResponse> => {
+    const response = await fetch("http://localhost:8080/api/bookClubs/search", {
+        method: "POST",
         headers: {
             "Content-Type": "application/json",
-            // Add auth headers here if needed, like:
-            // Authorization: `Bearer ${token}`
+            // You can also add Authorization headers here if needed
         },
+        body: JSON.stringify(filters),
     });
 
     if (!response.ok) {
@@ -45,8 +41,9 @@ export async function clubSearchService(filters: ClubSearchFilters = {}): Promis
 
     return {
         status: response.status,
-        data: data.clubs || data,  // depends on your backend format
+        data: data.clubs || data,
         total: data.total || data.length,
         filters,
     };
-}
+};
+

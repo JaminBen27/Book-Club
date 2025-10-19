@@ -40,8 +40,8 @@ export default function CreateClubPage() {
     };
 
     try {
-      const response = await fetch("http://localhost:3000/createClub", {
-        method: "POST",
+      const response = await fetch("http://localhost:8080/create/bookClub", {
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(clubPayload),
       });
