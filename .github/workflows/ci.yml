@@ -20,8 +20,8 @@ jobs:
           docker compose -f docker/ci.docker-compose.yml up -d
 
       - name: JUnit Testing
-        run: | 
-          docker compose -f docker/ci.docker-compose.yml exec -T api gradle test
+        run: |
+          docker compose -f docker/ci.docker-compose.yml exec -T -w /app/book-club-api api ./gradlew test
 
       - name: Deploy
         run: |
