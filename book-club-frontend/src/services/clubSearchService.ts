@@ -4,6 +4,7 @@ export interface ClubSearchFilters {
     query?: string;
     name?: string;
     location?: string;
+    meetingSchedule?: string;
 }
 
 export interface BookClub {
