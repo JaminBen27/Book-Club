@@ -24,15 +24,20 @@ import reactor.core.publisher.Mono;
 public class BookController {
     //weblient caues warning But I think its fine for now
     final WebClient webClient = WebClient.create("https://openlibrary.org");
+    final BookService bookService = new BookService();
 
     @GetMapping("/search")
     public List<Book> getBooks(@RequestParam String searchQuery) throws JsonProcessingException {
         System.out.println("searchQuery: " + searchQuery );
-        BookService bookService = new BookService();
         String delim= " ";
         searchQuery = searchQuery.replace(delim, "+");
         System.out.println(searchQuery);
         return bookService.getBooks(searchQuery);
+    }
+
+    @GetMapping("/book")
+    public Book getBook(@RequestParam String bookId) throws JsonProcessingException {
+        return bookService.getBook(bookId);
     }
 
     public static void main(String[] args) throws IOException {
