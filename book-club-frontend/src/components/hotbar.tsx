@@ -9,10 +9,15 @@ import {
     Box,
     InputBase,
     alpha,
-    styled
+    styled,
+    Menu,
+    MenuItem,
+    ListItemIcon,
+    ListItemText
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
+import { HomeRounded, GroupsRounded } from '@mui/icons-material';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { searchService } from "@/services/searchService";
@@ -66,6 +71,11 @@ export default function Hotbar() {
     const [book, setBooks] = useState<Book[]>([]);
     const router = useRouter();
 
+    const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+    const menuOpen = Boolean(menuAnchor);
+    const handleMenuOpen = (e: React.MouseEvent<HTMLElement>) => setMenuAnchor(e.currentTarget);
+    const handleMenuClose = () => setMenuAnchor(null);
+
     const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
             await handleSearch();
@@ -95,10 +105,42 @@ export default function Hotbar() {
         <>
             <AppBar position="static">
                 <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
+
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <IconButton edge="start" color="inherit" aria-label="menu" sx={{ mr: 2 }}>
+                        <IconButton 
+                            edge="start" 
+                            color="inherit" 
+                            aria-label="open navigation menu" 
+                            aria-controls={menuOpen ? "hotbar-menu" : undefined}
+                            aria-haspopup="true"
+                            aria-expanded={menuOpen ? "true" : undefined}
+                            onClick={handleMenuOpen}
+                            sx={{ mr: 2 }}
+                        >
                             <MenuIcon />
                         </IconButton>
+
+                        <Menu
+                            id="hotbar-menu"
+                            anchorEl={menuAnchor}
+                            open={menuOpen}
+                            onClose={handleMenuClose}
+                            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                            transformOrigin={{ vertical: "top", horizontal: "left" }}
+                        >
+                            <MenuItem component={Link} href="/home" onClick={handleMenuClose}>
+                                <ListItemIcon>
+                                    <HomeRounded fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText primary="Home" />
+                            </MenuItem>
+                            <MenuItem component={Link} href="/clubs" onClick={handleMenuClose}>
+                                <ListItemIcon>
+                                    <GroupsRounded fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText primary="Clubs" />
+                            </MenuItem>
+                        </Menu>
                     
                     </Box>
 

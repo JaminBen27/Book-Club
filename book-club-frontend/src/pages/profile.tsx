@@ -85,7 +85,7 @@ export default function Profile() {
                             spacing={1.5}
                         >
                             <Typography variant="h6" sx={{ minWidth: 120 }}>
-                                Groups
+                                Clubs
                             </Typography>
                             <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
                                 {groups.map((g) => (
