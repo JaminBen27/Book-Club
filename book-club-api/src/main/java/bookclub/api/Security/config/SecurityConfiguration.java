@@ -31,10 +31,11 @@ public class SecurityConfiguration {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/users/register", "/users/authenticate").permitAll()
+                        .requestMatchers("/users/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/book/**").permitAll()
+                        .requestMatchers("/search/**").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers("/users/login", "/users/addAccount", "/search").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session

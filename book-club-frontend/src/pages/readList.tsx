@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { searchService } from "@/services/searchService";
+import Hotbar from "@/components/hotbar";
+import BookCard from "@/components/book-card";
+import { Grid, Box, CircularProgress } from "@mui/material";
+export async function getReadList() {
+    // Add the searchQuery parameter to the URL
+    const username = localStorage.getItem("username");
+    const url = `http://localhost:8080/book/getBooks?username=${username}`;
+
+    const response = await fetch(url, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+    });
+
+    if (!response.ok) {
+        throw new Error(`Error making request: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return {
+        status: response.status,
+        data: data
+    };
+}
+interface Book {
+    key: string;
+    title: string;
+    author: string;
+    coverid?: string | null;
+}
+
+const getID = (key: string) => key.trim().replace(/\/+$/, "").split("/").pop()!;
+
+function LoadingSpinner() {
+    return (
+        <Box sx={{ minHeight: 300, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <CircularProgress />
+        </Box>
+    )
+}
+
+export default function SearchResults() {
+    const router = useRouter();
+    const [books, setBooks] = useState<Book[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchResults = async () => {
+            try {
+                const response = await getReadList();
+                if (response.status === 200) {
+                    setBooks(response.data);
+                    response.data.forEach((book: Book) => {
+                        console.log('Book:', book);
+                        console.log(`Title: ${book.title}`);
+                        console.log(`Author: ${book.author}`);
+                        console.log(book.coverid);
+                    });
+                } else {
+                    console.error("Search failed");
+                }
+            } catch (err) {
+                console.error("Error fetching results:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchResults();
+    }, []);
+
+
+    return (
+        <>
+            <Hotbar />
+            {loading ? (
+                <LoadingSpinner />
+            ) : (
+                <Box sx={{ px: 3, py: 2 }}>
+                    <Grid container spacing={2}>
+                        {books.map((b) => (
+                            <Grid key={b.key}>
+                                <BookCard
+                                    title={b.title}
+                                    author={b.author}
+                                    coverurl={b.coverid ?? undefined}
+
+                                    onClick={() => {
+                                        //sessionStorage.setItem("selectedBook", JSON.stringify(b)); // This is caching I think???
+                                        //router.push(`/book/${getID(b.key)}`);
+                                    }}
+                                />
+                            </Grid>
+                        ))}
+                    </Grid>
+                </Box>
+            )}
+        </>
+
+    );
+}
