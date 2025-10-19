@@ -1,52 +1,51 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Hotbar from "@/components/hotbar";
-import Head from "next/head";
 import { useRouter } from "next/router";
+import Head from "next/head";
+import Hotbar from "@/components/hotbar";
 import { clubSearchService, ClubSearchFilters } from "@/services/clubSearchService";
-import { BookClub } from "@/data/mockClubs";
-import { getFilterOptions } from "@/services/clubSearchService";
+
+interface BookClub {
+    id: number;
+    name: string;
+    description: string;
+    location: string;
+    meetingSchedule: string;
+}
 
 const SearchClubPage = () => {
     const router = useRouter();
     const [query, setQuery] = useState<string>("");
     const [clubs, setClubs] = useState<BookClub[]>([]);
-    const [loading, setLoading] = useState<boolean>(false);
-    const [showFilters, setShowFilters] = useState<boolean>(false);
     const [filters, setFilters] = useState<ClubSearchFilters>({});
-    const [filterOptions, setFilterOptions] = useState<any>(null);
+    const [filterOptions, setFilterOptions] = useState<{
+        locations: string[];
+    } | null>(null);
+    const [showFilters, setShowFilters] = useState<boolean>(false);
 
-    // Search function (Can copy paste for different attributes)
-    async function searchClub(clubName: String) {
-        const response = await fetch("http://localhost:8080/get/bookClub", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ clubName })
-        });
-
-        if (!response.ok) {
-            throw new Error(`Login failed: ${response.status}`);
-        }
-
-        return response.json();
-    }
-
-    // Check for authentication on mount (client-side only)
     useEffect(() => {
-        if (typeof window !== 'undefined') {
-            const token = localStorage.getItem('token');
+        // Redirect if not logged in
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
             if (!token) {
-                // For testing purposes, create a mock token
-                localStorage.setItem('token', 'mock-token-for-testing');
-                localStorage.setItem('username', 'test-user');
-                console.log('Mock authentication set for testing');
+                router.push("/login");
             }
         }
     }, [router]);
 
-    // Load filter options
+        // Load dropdown filter options (can be fetched from backend too)
     useEffect(() => {
-        setFilterOptions(getFilterOptions());
+        async function fetchFilterOptions() {
+            try {
+                const res = await fetch("http://localhost:8080/api/bookClubs/filters");
+                const data = await res.json();
+                setFilterOptions(data);
+            } catch (err) {
+                console.error("Failed to fetch filter options:", err);
+            }
+        }
+    
+        fetchFilterOptions();
     }, []);
 
     const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -56,126 +55,31 @@ const SearchClubPage = () => {
     };
 
     const handleSearch = async () => {
-        setLoading(true);
         try {
-            const searchFilters: ClubSearchFilters = {
-                query: query.trim() || undefined,
+            const response = await clubSearchService({
+                query,
                 ...filters
-            };
-            const response = await clubSearchService(searchFilters);
-            
-            setClubs(response.data);
-            
+            });
+
+            if (response.status === 200) {
+                setClubs(response.data);
+                console.log("Search results:", response.data);
+            } else {
+                alert("Search failed, please try again.");
+            }
         } catch (error) {
             console.error("Error during search:", error);
             alert("An error occurred. Please try again later.");
-        } finally {
-            setLoading(false);
         }
     };
 
-    const handleFilterChange = (filterType: keyof ClubSearchFilters, value: any) => {
-        setFilters(prev => ({
-            ...prev,
-            [filterType]: value
-        }));
+    const handleFilterChange = (key: keyof ClubSearchFilters, value: string | undefined) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
     };
 
     const clearFilters = () => {
         setFilters({});
-        setQuery("");
     };
-
-    const ClubCard = ({ club }: { club: BookClub }) => (
-        <div style={{
-            border: '1px solid #ddd',
-            borderRadius: '8px',
-            padding: '20px',
-            marginBottom: '20px',
-            backgroundColor: '#fff',
-            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-        }}>
-            <h3 style={{ margin: '0 0 10px 0', color: '#333' }}>{club.name}</h3>
-            <p style={{ margin: '0 0 15px 0', color: '#666', lineHeight: '1.5' }}>{club.description}</p>
-            
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '15px' }}>
-                <span style={{ 
-                    backgroundColor: '#e3f2fd', 
-                    padding: '4px 8px', 
-                    borderRadius: '4px', 
-                    fontSize: '12px',
-                    color: 'blue'
-                }}>
-                    {club.genre}
-                </span>
-                <span style={{ 
-                    backgroundColor: '#f3e5f5', 
-                    padding: '4px 8px', 
-                    borderRadius: '4px', 
-                    fontSize: '12px',
-                    color: 'purple'
-                }}>
-                    {club.location}
-                </span>
-                <span style={{ 
-                    backgroundColor: '#e8f5e8', 
-                    padding: '4px 8px', 
-                    borderRadius: '4px', 
-                    fontSize: '12px',
-                    color: 'green'
-                }}>
-                    {club.size} ({club.memberCount}/{club.maxMembers} members)
-                </span>
-                {club.isOnline && (
-                    <span style={{ 
-                        backgroundColor: '#fff3e0', 
-                        padding: '4px 8px', 
-                        borderRadius: '4px', 
-                        fontSize: '12px',
-                        color: 'orange'
-                    }}>
-                        Online
-                    </span>
-                )}
-                {club.isInPerson && (
-                    <span style={{ 
-                        backgroundColor: '#e0f2f1', 
-                        padding: '4px 8px', 
-                        borderRadius: '4px', 
-                        fontSize: '12px',
-                        color: 'teal'
-                    }}>
-                        In-Person
-                    </span>
-                )}
-            </div>
-
-            <div style={{ fontSize: '14px', color: 'grey', marginBottom: '10px' }}>
-                <strong>Organizer:</strong> {club.organizer} | 
-                <strong> Meeting:</strong> {club.meetingDay} at {club.meetingTime} ({club.meetingFrequency})
-            </div>
-
-            {club.currentBook && (
-                <div style={{ fontSize: '14px', color: 'grey', marginBottom: '10px' }}>
-                    <strong>Current Book:</strong> {club.currentBook}
-                </div>
-            )}
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-                {club.tags.map(tag => (
-                    <span key={tag} style={{ 
-                        backgroundColor: 'white', 
-                        padding: '2px 6px', 
-                        borderRadius: '3px', 
-                        fontSize: '11px',
-                        color: 'grey'
-                    }}>
-                        #{tag}
-                    </span>
-                ))}
-            </div>
-        </div>
-    );
 
     return (
         <>
@@ -184,14 +88,14 @@ const SearchClubPage = () => {
             </Head>
             <Hotbar />
             <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "1200px", margin: "0 auto", color: "white" }}>
-                <h1 style={{ marginBottom: "30px", color: "white" }}>Search Book Clubs</h1>
-                
+                <h1 style={{ marginBottom: "30px" }}>Search Book Clubs</h1>
+
                 {/* Search input */}
                 <div style={{ marginBottom: "20px" }}>
                     <input
                         type="text"
                         onKeyDown={handleKeyDown}
-                        placeholder="Search clubs by name, description, organizer, or tags..."
+                        placeholder="Search clubs by name, description, or current book..."
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         style={{
@@ -206,19 +110,18 @@ const SearchClubPage = () => {
                     />
                     <button
                         onClick={handleSearch}
-                        disabled={loading}
                         style={{
                             padding: "12px 24px",
                             fontSize: "16px",
-                            backgroundColor: loading ? "#777" : "blue",
+                            backgroundColor: "blue",
                             color: "white",
                             border: "none",
                             borderRadius: "4px",
                             marginRight: "10px",
-                            cursor: loading ? "not-allowed" : "pointer"
+                            cursor: "pointer"
                         }}
                     >
-                        {loading ? "Searching..." : "Search"}
+                        Search
                     </button>
                     <button
                         onClick={() => setShowFilters(!showFilters)}
@@ -239,28 +142,20 @@ const SearchClubPage = () => {
                 {/* Filters */}
                 {showFilters && filterOptions && (
                     <div style={{
-                        backgroundColor: "black",
+                        backgroundColor: "#222",
                         padding: "20px",
                         borderRadius: "8px",
                         marginBottom: "20px",
-                        border: "1px solid #dee2e6"
+                        border: "1px solid #444"
                     }}>
-                        <h3 style={{ marginTop: "0", marginBottom: "15px" }}>Filters</h3>
-                        
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "15px", marginBottom: "15px" }}>
-                            <div>
-                                <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>Genre:</label>
-                                <select
-                                    value={filters.genre || ""}
-                                    onChange={(e) => handleFilterChange('genre', e.target.value || undefined)}
-                                >
-                                    <option value="">All Genres</option>
-                                    {filterOptions.genres.map((genre: string) => (
-                                        <option key={genre} value={genre}>{genre}</option>
-                                    ))}
-                                </select>
-                            </div>
+                        <h3 style={{ marginTop: 0, marginBottom: "15px" }}>Filters</h3>
 
+                        <div style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                            gap: "15px",
+                            marginBottom: "15px"
+                        }}>
                             <div>
                                 <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>Location:</label>
                                 <select
@@ -268,56 +163,11 @@ const SearchClubPage = () => {
                                     onChange={(e) => handleFilterChange('location', e.target.value || undefined)}
                                 >
                                     <option value="">All Locations</option>
-                                    {filterOptions.locations.map((location: string) => (
+                                    {filterOptions.locations.map(location => (
                                         <option key={location} value={location}>{location}</option>
                                     ))}
                                 </select>
                             </div>
-
-                            <div>
-                                <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>Size:</label>
-                                <select
-                                    value={filters.size || ""}
-                                    onChange={(e) => handleFilterChange('size', e.target.value || undefined)}
-                                >
-                                    <option value="">All Sizes</option>
-                                    {filterOptions.sizes.map((size: string) => (
-                                        <option key={size} value={size}>{size.charAt(0).toUpperCase() + size.slice(1)}</option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold" }}>Meeting Frequency:</label>
-                                <select
-                                    value={filters.meetingFrequency || ""}
-                                    onChange={(e) => handleFilterChange('meetingFrequency', e.target.value || undefined)}
-                                >
-                                    <option value="">All Frequencies</option>
-                                    {filterOptions.meetingFrequencies.map((freq: string) => (
-                                        <option key={freq} value={freq}>{freq.charAt(0).toUpperCase() + freq.slice(1)}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div style={{ display: "flex", gap: "10px", marginBottom: "15px" }}>
-                            <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                                <input
-                                    type="checkbox"
-                                    checked={filters.isOnline === true}
-                                    onChange={(e) => handleFilterChange('isOnline', e.target.checked ? true : undefined)}
-                                />
-                                Online Only
-                            </label>
-                            <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                                <input
-                                    type="checkbox"
-                                    checked={filters.isInPerson === true}
-                                    onChange={(e) => handleFilterChange('isInPerson', e.target.checked ? true : undefined)}
-                                />
-                                In-Person Only
-                            </label>
                         </div>
 
                         <button
@@ -337,11 +187,12 @@ const SearchClubPage = () => {
                     </div>
                 )}
 
+                {/* Results */}
                 <div>
                     <h2 style={{ marginBottom: "20px" }}>
                         Results {clubs.length > 0 && `(${clubs.length} clubs found)`}
                     </h2>
-                    
+
                     {clubs.map((club) => (
                         <ClubCard key={club.id} club={club} />
                     ))}
@@ -352,3 +203,19 @@ const SearchClubPage = () => {
 };
 
 export default SearchClubPage;
+
+// Simple ClubCard component
+const ClubCard = ({ club }: { club: BookClub }) => (
+    <div style={{
+        backgroundColor: "#1e1e1e",
+        padding: "20px",
+        borderRadius: "8px",
+        marginBottom: "15px",
+        border: "1px solid #333"
+    }}>
+        <h3 style={{ marginTop: 0 }}>{club.name}</h3>
+        <p>{club.description}</p>
+        <p><strong>Location:</strong> {club.location}</p>
+        <p><strong>Meeting Schedule:</strong> {club.meetingSchedule}</p>
+    </div>
+);
