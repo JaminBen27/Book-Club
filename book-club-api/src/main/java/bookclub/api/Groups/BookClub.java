@@ -1,4 +1,5 @@
 package bookclub.api.Groups;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
 
@@ -12,6 +13,7 @@ public class BookClub {
     private String name;
     private String description;
     private String location;
+    @JsonProperty("meetingSchedule")
     private String meetingSchedule;
 
     public Long getId() {
@@ -52,5 +54,15 @@ public class BookClub {
 
     public void setMeetingSchedule(String meetingSchedule) {
         this.meetingSchedule = meetingSchedule;
+    }
+    @Override
+    public String toString() {
+        return "BookClub{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", location='" + location + '\'' +
+                ", meetingSchedule='" + meetingSchedule + '\'' +
+                '}';
     }
 }

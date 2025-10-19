@@ -23,6 +23,7 @@ public class BookClubController {
     @PutMapping("/create/bookClub")
     public ResponseEntity<BookClub> addClub(@RequestBody BookClub bookClub) {
         System.out.println("ADFSKJAHSDKJFH");
+        System.out.println("Saving club: " + bookClub);
 
         return ResponseEntity.ok(db.addClub(bookClub));
     }
@@ -31,8 +32,6 @@ public class BookClubController {
     public Optional<BookClub> getClub(@RequestParam String name) {
         return db.getClubByName(name);
     }
-    @Autowired
-    private BookClubService service;
 
     @PostMapping("/api/bookClubs/search")
     @CrossOrigin(origins = "http://localhost:3000")
@@ -42,11 +41,14 @@ public class BookClubController {
         String query = filters.get("query");
         String location = filters.get("location");
 
-        // Basic mock: return all clubs if no filtering logic yet
-        List<BookClub> results = brepo.findAll();
+        // Normalize empty strings to null
+        if (query != null && query.trim().isEmpty()) query = null;
+        if (location != null && location.trim().isEmpty()) location = null;
 
+        List<BookClub> results = brepo.searchClubs(query, location);
         return ResponseEntity.ok(results);
     }
+
 
 
 
@@ -73,7 +75,5 @@ public class BookClubController {
         brepo.deleteAll();
         return ResponseEntity.noContent().build();
     }
-
-
 }
 

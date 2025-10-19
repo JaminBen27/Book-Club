@@ -20,7 +20,6 @@ const SearchClubPage = () => {
     const [filters, setFilters] = useState<ClubSearchFilters>({});
     const [filterOptions, setFilterOptions] = useState<{
         locations: string[];
-        meetingFrequencies: string[];
     } | null>(null);
     const [showFilters, setShowFilters] = useState<boolean>(false);
 
@@ -56,11 +55,6 @@ const SearchClubPage = () => {
     };
 
     const handleSearch = async () => {
-        if (!query || query.trim() === "") {
-            alert("Please enter a search query");
-            return;
-        }
-
         try {
             const response = await clubSearchService({
                 query,

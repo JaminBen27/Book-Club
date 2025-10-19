@@ -20,14 +20,14 @@ export default function CreateClubPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
-  const [schedule, setSchedule] = useState("");
+  const [meetingSchedule, setMeetingSchedule] = useState("");
   const [error, setError] = useState<string>("");
 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim() || !description.trim() || !location.trim() || !schedule.trim()) {
+    if (!name.trim() || !description.trim() || !location.trim() || !meetingSchedule.trim()) {
       setError("Please fill out all required fields.");
       return;
     }
@@ -36,8 +36,10 @@ export default function CreateClubPage() {
       name,
       description,
       location,
-      schedule
+      meetingSchedule
     };
+    console.log("Sending payload:", clubPayload);
+
 
     try {
       const response = await fetch("http://localhost:8080/create/bookClub", {
@@ -109,11 +111,11 @@ export default function CreateClubPage() {
         required
       />   
       <TextField
-        label="Schedule"
+        label="Meeting Schedule"
         variant="outlined"
         fullWidth
-        value={schedule}
-        onChange={(e) => setSchedule(e.target.value)}
+        value={meetingSchedule}
+        onChange={(e) => setMeetingSchedule(e.target.value)}
         required
       />
 
