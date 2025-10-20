@@ -81,7 +81,7 @@ public class UserTest {
     public void getUserNullTest() {
         Optional<User> result = this.db.getUser("user4");
 
-        assertNull(result);
+        assertTrue(result.isEmpty());
     }
 
     //Checks to see if user can be added
