@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -30,6 +31,7 @@ import static net.bytebuddy.matcher.ElementMatchers.is;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.mock;
 
 
 @SpringBootTest
@@ -94,6 +96,8 @@ public class BookClubApplicationTest {
 
         assertFalse(bookList.isEmpty());
     }
+    @Autowired
+    private AuthenticationService authService;
 
     @Test
     void testRegister() {
@@ -101,45 +105,40 @@ public class BookClubApplicationTest {
         req.setFirstName("John");
         req.setLastName("Doe");
         req.setUsername("johndoe");
-        req.setPassword("password");
+        req.setPassword("password123");
+        AuthenticationService a;
+        AuthenticationResponse response = authService.register(req);
+
+
+        assertThat(response).isNotNull();
+        assertThat(response.getToken()).isNotBlank();
+
+        assertThat(userRepo.findByUsername("johndoe")).isPresent();
+    }
+
+    @Test
+    void testAuthenticate() {
+        AuthenticationRequest authReq = new AuthenticationRequest();
+        RegisterRequest regReq = new RegisterRequest();
+        regReq.setFirstName("John");
+        regReq.setLastName("Doe");
+        regReq.setUsername("johndoe");
+        regReq.setPassword("password");
 
         User savedUser = User.builder()
                 .firstname("John")
                 .lastname("Doe")
                 .username("johndoe")
-                .password("password")
+                .password("encoded-password")
                 .role(Role.USER)
                 .build();
 
-        AuthenticationResponse response = authenticationService.register(req);
+        AuthenticationResponse regResponse = authenticationService.register(regReq);
+        authReq.setUsername("johndoe");
+        authReq.setPassword("encoded-password");
 
-        assertThat(response).isNotNull();
+        // Act
+        AuthenticationResponse response = authenticationService.authenticate(authReq);
+        assertThat(response.getToken()).isNotNull();
     }
-
-//    @Test
-//    void testAuthenticate() {
-//        AuthenticationRequest authReq = new AuthenticationRequest();
-//        RegisterRequest regReq = new RegisterRequest();
-//        regReq.setFirstName("John");
-//        regReq.setLastName("Doe");
-//        regReq.setUsername("johndoe");
-//        regReq.setPassword("password");
-//
-//        User savedUser = User.builder()
-//                .firstname("John")
-//                .lastname("Doe")
-//                .username("johndoe")
-//                .password("encoded-password")
-//                .role(Role.USER)
-//                .build();
-//
-//        AuthenticationResponse regResponse = authenticationService.register(regReq);
-//        authReq.setUsername("johndoe");
-//        authReq.setPassword("encoded-password");
-//
-//        // Act
-//        AuthenticationResponse response = authenticationService.authenticate(authReq);
-//
-//        assertThat(response).isNotNull();
-//    }
 }
