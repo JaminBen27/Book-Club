@@ -7,58 +7,71 @@ on:
 
 jobs:
   build-and-deploy:
+    # change to 'self-hosted' if you need your runner to be your own machine.
     runs-on: self-hosted
+
+    env:
+      # adjust JAVA_VERSION to match your project (11, 17, ...)
+      JAVA_VERSION: '24'
+      PROJECT_PATH: ./book-club-api
+
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout
+        uses: actions/checkout@v3
 
-      - name: Cleanup
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Run Gradle tests
+        working-directory: ${{ env.PROJECT_PATH }}
         run: |
-          docker system prune -a -f --filter "until=24h"
+          # make sure wrapper is executable
+          if [ -f ./gradlew ]; then chmod +x ./gradlew; fi
 
-      - name: Build
-        run: |
-          docker compose -f docker/ci.docker-compose.yml up -d
+          # run tests (fail the job if tests fail)
+          ./gradlew test --no-daemon --stacktrace
 
-      - name: Run JUnit tests (Gradle)
-        run: |
-          set -eo pipefail
-
-          # Run tests but don't exit immediately on failure so we can collect reports
-          TEST_EXIT_CODE=0
-          docker compose -f docker/ci.docker-compose.yml exec -T -w /app/book-club-api api ./gradlew test --no-daemon --stacktrace || TEST_EXIT_CODE=$?
-
-          # Export test-results from the container to the runner by streaming a tar archive
-          docker compose -f docker/ci.docker-compose.yml exec -T api sh -c "if [ -d /app/book-club-api/build/test-results ]; then tar -C /app/book-club-api/build -czf - test-results; else echo 'no test-results dir'; fi" > test-results.tar.gz || true
-
-          mkdir -p test-results
-          if [ -s test-results.tar.gz ]; then
-            tar -xzf test-results.tar.gz -C test-results || true
-          fi
-
-          # Exit with the Gradle test exit code (causes the job to fail on test failures)
-          if [ "$TEST_EXIT_CODE" != "0" ]; then
-            echo "Gradle tests failed with exit code $TEST_EXIT_CODE"
-            exit $TEST_EXIT_CODE
-          fi
-
-      - name: Upload JUnit test results
+      - name: Upload JUnit test results (artifact)
+        if: always() # upload even on failure so you can inspect xmls
         uses: actions/upload-artifact@v4
         with:
           name: junit-test-results
-          path: test-results
+          path: ${PROJECT_PATH}/build/test-results/**/*.xml
 
-      - name: Publish JUnit results to GitHub (annotations)
-        uses: dorny/test-reporter@v1
-        if: always() # still run so results can be published even if tests failed
-        with:
-          name: JUnit
-          path: test-results/**/*.xml
-          reporter: junit
-          fail-on-error: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build & Start Docker Compose (deploy)
+        # only run deploy after tests passed
+        if: success()
+        run: |
+          docker compose -f docker/ci.docker-compose.yml up -d --build
 
-      - name: Deploy
+      - name: Wait for services (optional health wait)
+        if: success()
+        run: |
+          # optional: replace with a project-specific healthcheck or endpoint test
+          echo "Waiting a few seconds for services to initialize..."
+          sleep 5
+
+      - name: Run post-deploy smoke check (optional)
+        if: success()
+        run: |
+          # Example: check that the api service started by calling its health endpoint.
+          # Replace with your real health endpoint or remove if not needed.
+          echo "Skipping explicit smoke checks — add commands here if you have an endpoint to hit."
+
+      - name: Teardown Docker Compose
+        if: always()
         run: |
           docker compose -f docker/ci.docker-compose.yml down
-          docker compose -f docker/ci.docker-compose.yml up -d --build
