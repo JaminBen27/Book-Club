@@ -12,9 +12,11 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/router";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
 // Helper function at the top of the file
 async function loginUser(username: string, password: string) {
-    const response = await fetch("http://localhost:8080/users/authenticate", {
+    const response = await fetch(`${API_BASE_URL}/users/authenticate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
@@ -26,7 +28,6 @@ async function loginUser(username: string, password: string) {
 
     return response.json();
 }
-
 export default function Login() {
     const router = useRouter();
     const [username, setUsername] = useState("");
