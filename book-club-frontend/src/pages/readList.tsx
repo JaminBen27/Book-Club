@@ -4,6 +4,7 @@ import { searchService } from "@/services/searchService";
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
 import { Grid, Box, CircularProgress } from "@mui/material";
+
 export async function getReadList() {
     // Add the searchQuery parameter to the URL
     const username = localStorage.getItem("username");
@@ -29,7 +30,7 @@ interface Book {
     key: string;
     title: string;
     author: string;
-    coverid?: string | null;
+    url?: string | null;
 }
 
 const getID = (key: string) => key.trim().replace(/\/+$/, "").split("/").pop()!;
@@ -57,7 +58,7 @@ export default function SearchResults() {
                         console.log('Book:', book);
                         console.log(`Title: ${book.title}`);
                         console.log(`Author: ${book.author}`);
-                        console.log(book.coverid);
+                        console.log(book.url);
                     });
                 } else {
                     console.error("Search failed");
@@ -86,11 +87,11 @@ export default function SearchResults() {
                                 <BookCard
                                     title={b.title}
                                     author={b.author}
-                                    coverurl={b.coverid ?? undefined}
+                                    coverurl={b.url ?? undefined}
 
                                     onClick={() => {
                                         //sessionStorage.setItem("selectedBook", JSON.stringify(b)); // This is caching I think???
-                                        //router.push(`/book/${getID(b.key)}`);
+                                        router.push(`/book/${getID(b.key)}`);
                                     }}
                                 />
                             </Grid>

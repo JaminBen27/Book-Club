@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
 import {
     Button,
@@ -36,10 +37,77 @@ const MOCK_BOOKS = [
     }
 ]
 
+export async function getReadList() {
+    // Add the searchQuery parameter to the URL
+    const username = localStorage.getItem("username");
+    const url = `http://localhost:8080/book/getBooks?username=${username}`;
+
+    const response = await fetch(url, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+    });
+
+    if (!response.ok) {
+        throw new Error(`Error making request: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    return {
+        status: response.status,
+        data: data
+    };
+}
+interface Book {
+    key: string;
+    title: string;
+    author: string;
+    url?: string | null;
+}
+
+const getID = (key: string) => key.trim().replace(/\/+$/, "").split("/").pop()!;
+
 export default function Profile() {
     const user = MOCK_USER;
     const groups = MOCK_GROUPS;
-    const books = MOCK_BOOKS;
+    //const books = MOCK_BOOKS;
+
+    const [username, setUsername] = useState<String | null>(null);
+    const [email, setEmail] = useState<String | null>(null);
+
+    useEffect(() => {
+        setUsername(localStorage.getItem("username"));
+        setEmail(localStorage.getItem("email"));
+    }, [])
+
+    const router = useRouter();
+    const [books, setBooks] = useState<Book[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchResults = async () => {
+            try {
+                const response = await getReadList();
+                if (response.status === 200) {
+                    setBooks(response.data);
+                    response.data.forEach((book: Book) => {
+                        console.log('Book:', book);
+                        console.log(`Title: ${book.title}`);
+                        console.log(`Author: ${book.author}`);
+                        console.log(book.url);
+                    });
+                } else {
+                    console.error("Search failed");
+                }
+            } catch (err) {
+                console.error("Error fetching results:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchResults();
+    }, []);
 
     return (
         <>
@@ -61,10 +129,10 @@ export default function Profile() {
                             <Grid>
                                 <Stack spacing={0.5}>
                                     <Typography variant="h5" fontWeight={800}>
-                                        {user.name}
+                                        {username}
                                     </Typography>
                                     <Typography variant="body1" color="secondary">
-                                        {user.email}
+                                        {email}
                                     </Typography>
                                 </Stack>
                             </Grid>
@@ -109,8 +177,11 @@ export default function Profile() {
                             <BookCard
                                 title={b.title}
                                 author={b.author}
-                                coverurl={b.coverurl}
-                                // onClick{() => router.push()}
+                                coverurl={b.url}
+                                onClick={() => {
+                                    //sessionStorage.setItem("selectedBook", JSON.stringify(b)); // This is caching I think???
+                                    router.push(`/book/${getID(b.key)}`);
+                                }}
                             />
                         </Grid>
                     ))}
