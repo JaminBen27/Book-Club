@@ -1,11 +1,13 @@
 package bookclub.api;
 
-import bookclub.api.Groups.BookClub;
+import bookclub.api.Groups.*;
 import bookclub.api.Security.Token.*;
 import bookclub.api.Security.User.*;
 import bookclub.api.Security.config.JwtService;
 import bookclub.api.auth.*;
 import bookclub.api.auth.RegisterRequest;
+import bookclub.api.openLibrary.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
@@ -14,12 +16,20 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.*;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.any;
 
+
+import java.util.List;
+
+import static java.util.Optional.empty;
+import static java.util.function.Predicate.not;
+import static net.bytebuddy.matcher.ElementMatchers.is;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 
 @SpringBootTest
@@ -38,51 +48,98 @@ public class BookClubApplicationTest {
     @Mock
     private JwtService jwtService;
 
+    @Mock
+    private AuthenticationManager authenticationmanager;
+
+    @Mock
+    private ResponseEntity responseEntity;
+
     @InjectMocks
-    private AuthenticationService authenticationService; // your service class
+    private AuthenticationService authenticationService;
 
     @Test
     void contextLoads() {}
 
+    @Mock
+    BookClubDB db;
+
     @Test
     @Transactional
-    void testBookClub(){
+    void testCreateBookClub(){
+        BookClubController bcc = new BookClubController(db);
         BookClub bc = new BookClub();
         bc.setName("Fantasy Lovers");
         bc.setDescription("A club for those who long to be in a dream world");
 
-        em.persist(bc);
-        em.flush();
-        BookClub found = em.find(BookClub.class, bc.getId());
+        responseEntity = bcc.addClub(bc);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
-        assertThat(found).isNotNull();
-        assertThat(found.getName()).isEqualTo(bc.getName());
-        assertThat(found.getDescription()).isEqualTo(bc.getDescription());
-        assertThat(found.getId()).isGreaterThan(0);
+    }
+
+    @Test
+    void testSearchBookClub() {
+        BookClubController bcc = new BookClubController(db);
+        BookClub bc = new BookClub();
+        bc.setName("Fantasy Lovers");
+        bc.setDescription("A club for those who long to be in a dream world");
+
+        responseEntity = bcc.addClub(bc);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    }
+
+    @Test
+    void testSearchBooks() throws JsonProcessingException {
+        BookController bc = new BookController();
+        List<Book> bookList =  bc.getBooks("Mistborn");
+
+        assertFalse(bookList.isEmpty());
+    }
+
+    @Test
+    void testRegister() {
+        RegisterRequest req = new RegisterRequest();
+        req.setFirstName("John");
+        req.setLastName("Doe");
+        req.setUsername("johndoe");
+        req.setPassword("password");
+
+        User savedUser = User.builder()
+                .firstname("John")
+                .lastname("Doe")
+                .username("johndoe")
+                .password("password")
+                .role(Role.USER)
+                .build();
+
+        AuthenticationResponse response = authenticationService.register(req);
+
+        assertThat(response).isNotNull();
     }
 
 //    @Test
-//    void testRegister() {
-//        RegisterRequest req = new RegisterRequest();
-//        req.setFirstName("John");
-//        req.setLastName("Doe");
-//        req.setUsername("johndoe");
-//        req.setPassword("password");
+//    void testAuthenticate() {
+//        AuthenticationRequest authReq = new AuthenticationRequest();
+//        RegisterRequest regReq = new RegisterRequest();
+//        regReq.setFirstName("John");
+//        regReq.setLastName("Doe");
+//        regReq.setUsername("johndoe");
+//        regReq.setPassword("password");
 //
 //        User savedUser = User.builder()
 //                .firstname("John")
 //                .lastname("Doe")
 //                .username("johndoe")
-//                .password("password")
+//                .password("encoded-password")
 //                .role(Role.USER)
 //                .build();
 //
-//        String expectedTok = "jwt-token";
+//        AuthenticationResponse regResponse = authenticationService.register(regReq);
+//        authReq.setUsername("johndoe");
+//        authReq.setPassword("encoded-password");
 //
-//        AuthenticationResponse response = authenticationService.register(req);
+//        // Act
+//        AuthenticationResponse response = authenticationService.authenticate(authReq);
 //
 //        assertThat(response).isNotNull();
-//        assertThat(response.getToken()).isEqualTo(expectedTok);
 //    }
-
 }

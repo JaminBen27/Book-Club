@@ -36,12 +36,12 @@ export default function SearchResults() {
           const response = await searchService({ query: query as string });
           if (response.status === 200) {
             setBooks(response.data);
-              response.data.forEach((book: Book) => {
+            response.data.forEach((book: Book) => {
                   console.log('Book:', book);
                   console.log(`Title: ${book.title}`);
                   console.log(`Author: ${book.author}`);
                   console.log(book.coverid);
-              });
+            });
             localStorage.setItem("books", JSON.stringify(response.data));
           } else {
             console.error("Search failed");

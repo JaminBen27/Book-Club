@@ -44,7 +44,7 @@ export default function Login() {
                 localStorage.setItem('token', data.token);
                 localStorage.setItem('username', username);
 
-                alert(`Welcome ${data.username}`);
+                alert(`Welcome ${username}`);
 
                 // Check if there's a redirect path saved
                 const redirectPath = localStorage.getItem('redirectAfterLogin');

@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
+import { useEffect } from "react";
+
 import {
     Button,
     Card,
@@ -18,7 +20,58 @@ import {
   } from "@mui/material";
 import Hotbar from "@/components/hotbar";
 
+interface GroupLog {
+    id: number;
+    username: string;
+    groupId: number;
+}
+  
+interface BookClub {
+    id: number;
+    name: string;
+    description: string;
+    location: string;
+    meetingSchedule: string;
+}
 export default function Club() {
+    const [clubs, setClubs] = useState<BookClub[]>([]);
+    const [username, setUsername] = useState<string | null>(null);
+
+// Load username from localStorage (client-side only)
+    useEffect(() => {
+    const storedUsername = localStorage.getItem("username");
+    if (storedUsername) {
+        setUsername(storedUsername);
+    }
+    }, []); 
+
+// Fetch clubs once username is available
+    useEffect(() => {
+    if (!username) return; // don't fetch until username is ready
+    console.log("this is the username" + username);
+
+    const fetchUserClubs = async () => {
+        try {
+        const res = await fetch(`http://localhost:8080/api/groupLog/user/${username}`);
+        const groupLogs: GroupLog[] = await res.json();
+
+        const clubFetches = groupLogs.map((log) =>
+            fetch(`http://localhost:8080/api/bookClubs/${log.groupId}`).then((res) =>
+            res.json()
+            )
+        );
+
+        const clubData = await Promise.all(clubFetches);
+        setClubs(clubData);
+        } catch (err) {
+        console.error("Error loading user's clubs", err);
+        }
+    };
+
+    fetchUserClubs();
+    }, [username]); 
+
+      
 
     return (
         <>
@@ -63,20 +116,31 @@ export default function Club() {
                                 <Table sx={{ minWidth: 650 }} aria-label="clubs table">
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell align="right">Title</TableCell>
-                                            <TableCell align="right">Author</TableCell>
-                                            <TableCell align="right">Date</TableCell>
-                                            <TableCell align="right">Rating</TableCell>
+                                            <TableCell align="right">Group Name</TableCell>
+                                            <TableCell align="right">Description</TableCell>
+                                            <TableCell align="right">Schedule</TableCell>
+                                            <TableCell align="right">Location</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
+                                        {clubs.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={4} align="center">
-                                                <Typography variant="body2" color="text.secondary">
-                                                    No clubs available yet.
-                                                </Typography>
-                                            </TableCell>
+                                        <TableCell colSpan={4} align="center">
+                                            <Typography variant="body2" color="text.secondary">
+                                            No clubs available yet.
+                                            </Typography>
+                                        </TableCell>
                                         </TableRow>
+                                    ) : (
+                                        clubs.map((club) => (
+                                        <TableRow key={club.id}>
+                                            <TableCell align="right">{club.name}</TableCell>
+                                            <TableCell align="right">{club.description}</TableCell>
+                                            <TableCell align="right">{club.meetingSchedule}</TableCell>
+                                            <TableCell align="right">{club.location}</TableCell>
+                                        </TableRow>
+                                        ))
+                                    )}
                                     </TableBody>
                                 </Table>
                             </TableContainer>
