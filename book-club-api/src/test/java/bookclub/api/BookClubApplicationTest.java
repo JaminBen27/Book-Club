@@ -61,28 +61,25 @@ public class BookClubApplicationTest {
         assertThat(found.getId()).isGreaterThan(0);
     }
 
-//    @Test
-//    void testRegister() {
-//        RegisterRequest req = new RegisterRequest();
-//        req.setFirstName("John");
-//        req.setLastName("Doe");
-//        req.setUsername("johndoe");
-//        req.setPassword("password");
-//
-//        User savedUser = User.builder()
-//                .firstname("John")
-//                .lastname("Doe")
-//                .username("johndoe")
-//                .password("password")
-//                .role(Role.USER)
-//                .build();
-//
-//        String expectedTok = "jwt-token";
-//
-//        AuthenticationResponse response = authenticationService.register(req);
-//
-//        assertThat(response).isNotNull();
-//        assertThat(response.getToken()).isEqualTo(expectedTok);
-//    }
+    @Test
+    void testRegister() {
+        RegisterRequest req = new RegisterRequest();
+        req.setFirstName("John");
+        req.setLastName("Doe");
+        req.setUsername("johndoe");
+        req.setPassword("password");
+
+        User savedUser = User.builder()
+                .firstname("John")
+                .lastname("Doe")
+                .username("johndoe")
+                .password("password")
+                .role(Role.USER)
+                .build();
+
+        AuthenticationResponse response = authenticationService.register(req);
+
+        assertThat(response).isNotNull();
+    }
 
 }

@@ -19,9 +19,44 @@ jobs:
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d
 
-      #- name: JUnit Testing
-       # run: |
-        #  docker compose -f docker/ci.docker-compose.yml exec -T -w /app/book-club-api api ./gradlew test
+      - name: Run JUnit tests (Gradle)
+        run: |
+          set -eo pipefail
+
+          # Run tests but don't exit immediately on failure so we can collect reports
+          TEST_EXIT_CODE=0
+          docker compose -f docker/ci.docker-compose.yml exec -T -w /app/book-club-api api ./gradlew test --no-daemon --stacktrace || TEST_EXIT_CODE=$?
+
+          # Export test-results from the container to the runner by streaming a tar archive
+          docker compose -f docker/ci.docker-compose.yml exec -T api sh -c "if [ -d /app/book-club-api/build/test-results ]; then tar -C /app/book-club-api/build -czf - test-results; else echo 'no test-results dir'; fi" > test-results.tar.gz || true
+
+          mkdir -p test-results
+          if [ -s test-results.tar.gz ]; then
+            tar -xzf test-results.tar.gz -C test-results || true
+          fi
+
+          # Exit with the Gradle test exit code (causes the job to fail on test failures)
+          if [ "$TEST_EXIT_CODE" != "0" ]; then
+            echo "Gradle tests failed with exit code $TEST_EXIT_CODE"
+            exit $TEST_EXIT_CODE
+          fi
+
+      - name: Upload JUnit test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-test-results
+          path: test-results
+
+      - name: Publish JUnit results to GitHub (annotations)
+        uses: dorny/test-reporter@v1
+        if: always() # still run so results can be published even if tests failed
+        with:
+          name: JUnit
+          path: test-results/**/*.xml
+          reporter: junit
+          fail-on-error: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy
         run: |
