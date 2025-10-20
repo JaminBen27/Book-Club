@@ -47,7 +47,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: junit-test-results
-          path: ${PROJECT_PATH}/build/test-results/**/*.xml
+          path: ${{ env.PROJECT_PATH }}/build/test-results/test/*.xml
 
       - name: Build & Start Docker Compose (deploy)
         # only run deploy after tests passed
