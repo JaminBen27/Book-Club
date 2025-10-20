@@ -69,11 +69,20 @@ public class BookClubController {
         filters.put("locations", locations);
         return filters;
     }
+
     @DeleteMapping("/api/bookClubs/clear")
     @CrossOrigin(origins = "http://localhost:3000")
     public ResponseEntity<Void> clearAllClubs() {
         brepo.deleteAll();
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/api/bookClubs/{id}")
+    public ResponseEntity<BookClub> getBookClubById(@PathVariable Long id) {
+        return brepo.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
 }
 

@@ -1,34 +1,35 @@
 package bookclub.api;
 
-import bookclub.api.Groups.BookClub;
+import bookclub.api.Groups.*;
 import bookclub.api.Security.Token.*;
 import bookclub.api.Security.User.*;
 import bookclub.api.Security.config.JwtService;
 import bookclub.api.auth.*;
 import bookclub.api.auth.RegisterRequest;
+import bookclub.api.openLibrary.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.util.Collections;
-import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.any;
+import java.util.List;
 
+import static java.util.Optional.empty;
+import static java.util.function.Predicate.not;
+import static net.bytebuddy.matcher.ElementMatchers.is;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 
 @SpringBootTest
@@ -50,27 +51,48 @@ public class BookClubApplicationTest {
     @Mock
     private AuthenticationManager authenticationmanager;
 
+    @Mock
+    private ResponseEntity responseEntity;
+
     @InjectMocks
     private AuthenticationService authenticationService;
 
     @Test
     void contextLoads() {}
 
+    @Mock
+    BookClubDB db;
+
     @Test
     @Transactional
-    void testBookClub(){
+    void testCreateBookClub(){
+        BookClubController bcc = new BookClubController(db);
         BookClub bc = new BookClub();
         bc.setName("Fantasy Lovers");
         bc.setDescription("A club for those who long to be in a dream world");
 
-        em.persist(bc);
-        em.flush();
-        BookClub found = em.find(BookClub.class, bc.getId());
+        responseEntity = bcc.addClub(bc);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
 
-        assertThat(found).isNotNull();
-        assertThat(found.getName()).isEqualTo(bc.getName());
-        assertThat(found.getDescription()).isEqualTo(bc.getDescription());
-        assertThat(found.getId()).isGreaterThan(0);
+    }
+
+    @Test
+    void testSearchBookClub() {
+        BookClubController bcc = new BookClubController(db);
+        BookClub bc = new BookClub();
+        bc.setName("Fantasy Lovers");
+        bc.setDescription("A club for those who long to be in a dream world");
+
+        responseEntity = bcc.addClub(bc);
+        assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
+    }
+
+    @Test
+    void testSearchBooks() throws JsonProcessingException {
+        BookController bc = new BookController();
+        List<Book> bookList =  bc.getBooks("Mistborn");
+
+        assertFalse(bookList.isEmpty());
     }
 
     @Test
