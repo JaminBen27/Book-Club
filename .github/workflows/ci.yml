@@ -7,11 +7,9 @@ on:
 
 jobs:
   build-and-deploy:
-    # change to 'self-hosted' if you need your runner to be your own machine.
     runs-on: self-hosted
 
     env:
-      # adjust JAVA_VERSION to match your project (11, 17, ...)
       JAVA_VERSION: '24'
       PROJECT_PATH: ./book-club-api
 
@@ -63,13 +61,6 @@ jobs:
           # optional: replace with a project-specific healthcheck or endpoint test
           echo "Waiting a few seconds for services to initialize..."
           sleep 5
-
-      - name: Run post-deploy smoke check (optional)
-        if: success()
-        run: |
-          # Example: check that the api service started by calling its health endpoint.
-          # Replace with your real health endpoint or remove if not needed.
-          echo "Skipping explicit smoke checks — add commands here if you have an endpoint to hit."
 
       - name: Teardown Docker Compose
         if: always()

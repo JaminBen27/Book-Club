@@ -8,14 +8,23 @@ import bookclub.api.auth.*;
 import bookclub.api.auth.RegisterRequest;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
+import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.util.Collections;
+import java.util.Optional;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -38,8 +47,11 @@ public class BookClubApplicationTest {
     @Mock
     private JwtService jwtService;
 
+    @Mock
+    private AuthenticationManager authenticationmanager;
+
     @InjectMocks
-    private AuthenticationService authenticationService; // your service class
+    private AuthenticationService authenticationService;
 
     @Test
     void contextLoads() {}
@@ -82,4 +94,30 @@ public class BookClubApplicationTest {
         assertThat(response).isNotNull();
     }
 
+//    @Test
+//    void testAuthenticate() {
+//        AuthenticationRequest authReq = new AuthenticationRequest();
+//        RegisterRequest regReq = new RegisterRequest();
+//        regReq.setFirstName("John");
+//        regReq.setLastName("Doe");
+//        regReq.setUsername("johndoe");
+//        regReq.setPassword("password");
+//
+//        User savedUser = User.builder()
+//                .firstname("John")
+//                .lastname("Doe")
+//                .username("johndoe")
+//                .password("encoded-password")
+//                .role(Role.USER)
+//                .build();
+//
+//        AuthenticationResponse regResponse = authenticationService.register(regReq);
+//        authReq.setUsername("johndoe");
+//        authReq.setPassword("encoded-password");
+//
+//        // Act
+//        AuthenticationResponse response = authenticationService.authenticate(authReq);
+//
+//        assertThat(response).isNotNull();
+//    }
 }
