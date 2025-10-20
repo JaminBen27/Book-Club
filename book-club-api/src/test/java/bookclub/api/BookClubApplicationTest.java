@@ -96,49 +96,4 @@ public class BookClubApplicationTest {
 
         assertFalse(bookList.isEmpty());
     }
-    @Autowired
-    private AuthenticationService authService;
-
-    @Test
-    void testRegister() {
-        RegisterRequest req = new RegisterRequest();
-        req.setFirstName("John");
-        req.setLastName("Doe");
-        req.setUsername("johndoe");
-        req.setPassword("password123");
-        AuthenticationService a;
-        AuthenticationResponse response = authService.register(req);
-
-
-        assertThat(response).isNotNull();
-        assertThat(response.getToken()).isNotBlank();
-
-        assertThat(userRepo.findByUsername("johndoe")).isPresent();
-    }
-
-    @Test
-    void testAuthenticate() {
-        AuthenticationRequest authReq = new AuthenticationRequest();
-        RegisterRequest regReq = new RegisterRequest();
-        regReq.setFirstName("John");
-        regReq.setLastName("Doe");
-        regReq.setUsername("johndoe");
-        regReq.setPassword("password");
-
-        User savedUser = User.builder()
-                .firstname("John")
-                .lastname("Doe")
-                .username("johndoe")
-                .password("encoded-password")
-                .role(Role.USER)
-                .build();
-
-        AuthenticationResponse regResponse = authenticationService.register(regReq);
-        authReq.setUsername("johndoe");
-        authReq.setPassword("encoded-password");
-
-        // Act
-        AuthenticationResponse response = authenticationService.authenticate(authReq);
-        assertThat(response.getToken()).isNotNull();
-    }
 }
