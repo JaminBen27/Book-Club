@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 @DataJpaTest
 @ActiveProfiles("testdb")
 public class UserTest {
-    @Autowired
     private UserDb db;
 
     @Autowired
@@ -27,6 +26,7 @@ public class UserTest {
 
     @BeforeEach
     public void setup() {
+        this.db = new UserDb(repo)
         //Completely clears in memory test db
         this.repo.deleteAll();
 
@@ -55,7 +55,9 @@ public class UserTest {
                 .role(Role.USER)
                 .build();
 
-
+        this.repo.save(user1);
+        this.repo.save(user2);
+        this.repo.save(user3);
     }
 
     //Checks if all users are retrieved by getAllUsers() method
