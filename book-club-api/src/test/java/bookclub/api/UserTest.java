@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 @DataJpaTest
-@SpringBootTest
 @ActiveProfiles("testdb")
 public class UserTest {
     @Autowired
@@ -25,10 +24,6 @@ public class UserTest {
 
     @Autowired
     private UserRepo repo;
-
-    public UserTest(UserDb userDb) {
-        this.db = userDb;
-    }
 
     @BeforeEach
     public void setup() {
