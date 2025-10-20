@@ -80,7 +80,40 @@ const SearchClubPage = () => {
     const clearFilters = () => {
         setFilters({});
     };
-
+    const handleJoinClub = async (clubId: number) => {
+        const username = localStorage.getItem("username");
+        if (!username) {
+            alert("You must be logged in to join a club.");
+            return;
+        }
+    
+        const payload = {
+            username,
+            groupId: clubId,
+        };
+    
+        try {
+            const res = await fetch("http://localhost:8080/api/groupLog/join", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
+    
+            if (res.status === 200) {
+                alert("Successfully joined the club!");
+            } else if (res.status === 409) {
+                alert("You already joined this club.");
+            } else {
+                alert("Failed to join the club.");
+            }
+        } catch (err) {
+            console.error("Join failed", err);
+            alert("An error occurred.");
+        }
+    };
+    
     return (
         <>
             <Head>
@@ -194,8 +227,9 @@ const SearchClubPage = () => {
                     </h2>
 
                     {clubs.map((club) => (
-                        <ClubCard key={club.id} club={club} />
+                     <ClubCard key={club.id} club={club} onJoin={handleJoinClub} />
                     ))}
+
                 </div>
             </div>
         </>
@@ -205,7 +239,7 @@ const SearchClubPage = () => {
 export default SearchClubPage;
 
 // Simple ClubCard component
-const ClubCard = ({ club }: { club: BookClub }) => (
+const ClubCard = ({ club, onJoin }: { club: BookClub; onJoin: (clubId: number) => void }) => (
     <div style={{
         backgroundColor: "#1e1e1e",
         padding: "20px",
@@ -217,5 +251,9 @@ const ClubCard = ({ club }: { club: BookClub }) => (
         <p>{club.description}</p>
         <p><strong>Location:</strong> {club.location}</p>
         <p><strong>Meeting Schedule:</strong> {club.meetingSchedule}</p>
+        <button onClick={() => onJoin(club.id)}>
+            Join
+        </button>
+    
     </div>
 );

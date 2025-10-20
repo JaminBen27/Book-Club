@@ -41,6 +41,8 @@ public class SecurityConfiguration {
                         .requestMatchers("/users/login", "/users/addAccount", "/search").permitAll()
                         .requestMatchers("/create/bookClub").permitAll()
                         .requestMatchers("/api/bookClubs/clear").permitAll()
+                        .requestMatchers("/api/bookClubs/{id}").permitAll()
+                        .requestMatchers("/api/groupLog/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/bookClubs/search").permitAll()
                         .anyRequest().authenticated()
                 )
