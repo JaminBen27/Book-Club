@@ -4,6 +4,8 @@ services:
     build:
       context: ../book-club-frontend
       dockerfile: ../docker/book-club-frontend.Dockerfile
+      args:
+        REACT_APP_API_URL: http://35.239.174.10:8080
     restart: always
     ports:
       - '3000:3000'
@@ -21,7 +23,7 @@ services:
       dockerfile: ../docker/book-club-api.Dockerfile
     restart: always
     ports:
-      - '8080:8080'
+      - '3000:8080'
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/bookclub
       SPRING_DATASOURCE_USERNAME: root

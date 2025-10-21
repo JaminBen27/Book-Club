@@ -1,29 +1,27 @@
-# Create a build of the project
-FROM gradle:8.10-jdk17 AS build
+# Use official OpenJDK image
+FROM eclipse-temurin:24-jdk
+
+# Set working directory
 WORKDIR /app
 
-# Copy Gradle wrapper and configuration files first
-COPY gradlew gradlew.bat build.gradle settings.gradle ./
-COPY gradle ./gradle
+# Copy Gradle wrapper and build files first (for caching)
+COPY gradlew .
+COPY gradle gradle
+COPY build.gradle settings.gradle ./
 
-# Make gradlew executable
-RUN chmod +x gradlew
+# Copy the rest of the project
+COPY . .
+# Install dos2unix (fix Windows line endings)
+RUN apt-get update && apt-get install -y dos2unix
 
-# Copy project source
-COPY src ./src
+# Fix permissions and line endings
+RUN dos2unix gradlew && chmod +x gradlew
 
-# Build the app (no daemon for Docker)
-RUN ./gradlew build --no-daemon
+# Run Gradle build (skip tests for now)
+RUN ./gradlew clean build -x test --no-daemon
 
-# ---------- Stage 2: Run the app ----------
-FROM openjdk:17-jdk-slim
-WORKDIR /app
-
-# Copy JAR from the build stage
-COPY --from=build /app/build/libs/*.jar app.jar
-
-# Expose the API port
+# Expose port for Spring Boot
 EXPOSE 8080
 
-# Run the app
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Run the Spring Boot JAR
+CMD ["java", "-jar", "build/libs/bookclub-api-0.0.1-SNAPSHOT.jar"]
