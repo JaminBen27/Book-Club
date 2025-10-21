@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y dos2unix
 RUN dos2unix gradlew && chmod +x gradlew
 
 # Run Gradle build (skip tests for now)
-RUN ./gradlew clean build -x test --no-daemon
+#RUN ./gradlew clean build -x test --no-daemon
 
 # Expose port for Spring Boot
 EXPOSE 8080
