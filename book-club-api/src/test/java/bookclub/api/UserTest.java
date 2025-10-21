@@ -26,7 +26,7 @@ public class UserTest {
 
     @BeforeEach
     public void setup() {
-        this.db = new UserDb(repo)
+        this.db = new UserDb(repo);
         //Completely clears in memory test db
         this.repo.deleteAll();
 
