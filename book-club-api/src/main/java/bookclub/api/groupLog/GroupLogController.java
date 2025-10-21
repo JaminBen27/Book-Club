@@ -8,7 +8,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/groupLog")
-@CrossOrigin(origins = "http://35.239.174.10:3000") // adjust if needed
+@CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
 @RequiredArgsConstructor
 public class GroupLogController {
 

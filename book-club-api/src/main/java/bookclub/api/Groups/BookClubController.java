@@ -34,7 +34,7 @@ public class BookClubController {
     }
 
     @PostMapping("/api/bookClubs/search")
-    @CrossOrigin(origins = "http://35.239.174.10:3000")
+    @CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
     public ResponseEntity<List<BookClub>> searchClubs(@RequestBody Map<String, String> filters) {
         System.out.println("Received search request with filters: " + filters);
 
