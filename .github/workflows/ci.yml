@@ -55,14 +55,3 @@ jobs:
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build
 
-      - name: Wait for services (optional health wait)
-        if: success()
-        run: |
-          # optional: replace with a project-specific healthcheck or endpoint test
-          echo "Waiting a few seconds for services to initialize..."
-          sleep 5
-
-      - name: Teardown Docker Compose
-        if: always()
-        run: |
-          docker compose -f docker/ci.docker-compose.yml down
