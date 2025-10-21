@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "http://35.239.174.10:3000")
 public class BookClubController {
     private final BookClubDB db;
 
@@ -34,7 +34,7 @@ public class BookClubController {
     }
 
     @PostMapping("/api/bookClubs/search")
-    @CrossOrigin(origins = "http://localhost:3000")
+    @CrossOrigin(origins = "http://35.239.174.10:3000")
     public ResponseEntity<List<BookClub>> searchClubs(@RequestBody Map<String, String> filters) {
         System.out.println("Received search request with filters: " + filters);
 

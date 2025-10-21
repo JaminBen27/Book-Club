@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
-@CrossOrigin(origins = "http://localhost:3000") // allow frontend
+@CrossOrigin(origins = "http://35.239.174.10:3000") // allow frontend
 @RequiredArgsConstructor
 public class AuthenticationController {
     private final AuthenticationService service;

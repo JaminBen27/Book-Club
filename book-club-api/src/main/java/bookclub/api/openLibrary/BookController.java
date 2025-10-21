@@ -20,7 +20,7 @@ import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 @RestController
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "http://35.239.174.10:3000")
 public class BookController {
     //weblient caues warning But I think its fine for now
     final WebClient webClient = WebClient.create("https://openlibrary.org");
