@@ -18,6 +18,7 @@ import {
     TableRow,
     Paper,
   } from "@mui/material";
+import Hotbar from "@/components/hotbar";
 
 interface GroupLog {
     id: number;
@@ -79,6 +80,7 @@ export default function Club() {
             </Head>
 
             <main>
+                <Hotbar />
                 <Stack sx={{ paddingTop: 5 }} alignItems="center" gap={2}>
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>

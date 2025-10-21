@@ -5,10 +5,12 @@ import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
 import { Grid, Box, CircularProgress } from "@mui/material";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
 export async function getReadList() {
     // Add the searchQuery parameter to the URL
     const username = localStorage.getItem("username");
-    const url = `http://localhost:8080/book/getBooks?username=${username}`;
+    const url = `${API_BASE_URL}/book/getBooks?username=${username}`;
 
     const response = await fetch(url, {
         method: "GET",

@@ -8,6 +8,8 @@ import {
   Autocomplete,
   CircularProgress,
 } from "@mui/material";
+import Hotbar from "@/components/hotbar";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 interface BookOption {
   id: number;
@@ -42,7 +44,7 @@ export default function CreateClubPage() {
 
 
     try {
-      const response = await fetch("http://localhost:8080/create/bookClub", {
+      const response = await fetch(`${API_BASE_URL}/create/bookClub`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(clubPayload),
@@ -61,6 +63,8 @@ export default function CreateClubPage() {
   };
 
   return (
+      <main>
+      <Hotbar />
     <Box
       component="form"
       onSubmit={handleSubmit}
@@ -74,6 +78,7 @@ export default function CreateClubPage() {
         color: "white",
       }}
     >
+
       <Typography variant="h4" component="h1" gutterBottom>
         Create a Book Club
       </Typography>
@@ -123,5 +128,6 @@ export default function CreateClubPage() {
         Create Club
       </Button>
     </Box>
+      </main>
   );
 }

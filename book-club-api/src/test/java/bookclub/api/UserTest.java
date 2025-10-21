@@ -13,8 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @ActiveProfiles("testdb")
@@ -81,7 +80,7 @@ public class UserTest {
     public void getUserNullTest() {
         Optional<User> result = this.db.getUser("user4");
 
-        assertNull(result);
+        assertTrue(result.isEmpty());
     }
 
     //Checks to see if user can be added

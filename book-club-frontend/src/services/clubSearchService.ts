@@ -1,4 +1,5 @@
 // services/clubSearchService.ts
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 export interface ClubSearchFilters {
     query?: string;
@@ -25,7 +26,7 @@ export interface ClubSearchResponse {
 export const clubSearchService = async (
     filters: ClubSearchFilters = {}
 ): Promise<ClubSearchResponse> => {
-    const response = await fetch("http://localhost:8080/api/bookClubs/search", {
+    const response = await fetch(`${API_BASE_URL}/api/bookClubs/search`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
