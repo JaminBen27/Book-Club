@@ -7,6 +7,12 @@ services:
     restart: always
     ports:
       - '3000:3000'
+    environment:
+      REACT_APP_API_URL: http://api:8080
+    depends_on:
+      - api
+    networks:
+      - bookclub-network
 
   api:
     image: book-club-api
@@ -17,7 +23,14 @@ services:
     ports:
       - '8080:8080'
     environment:
-      MYSQL_HOST: db
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/bookclub
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - db
+    networks:
+      - bookclub-network
 
   db:
     image: mysql:8.4.2
@@ -30,8 +43,15 @@ services:
       MYSQL_DATABASE: bookclub
     volumes:
       - mysql-data:/var/lib/mysql
+    networks:
+      - bookclub-network
+
 volumes:
   mysql-data:
+
+networks:
+  bookclub-network:
+    driver: bridge
 
 # Note: we are taking advantage of the Docker network that is automatically created so
 # that these containers are able to communicate with each other.
