@@ -47,9 +47,10 @@ public class SecurityConfiguration {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
+        configuration.addAllowedOriginPattern("*");
 
-        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
-
+        //configuration.setAllowedOrigins(List.of("http://localhost:3000"));
+        //35.239.174.10:3000"
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
 

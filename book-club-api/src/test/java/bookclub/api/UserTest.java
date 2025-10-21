@@ -84,6 +84,7 @@ public class UserTest {
     }
 
     //Checks to see if user can be added
+    //
     @Test
     public void addUserTest() {
         User user = User.builder()
