@@ -14,7 +14,7 @@ import { addToCounter } from "@/utils/slices/sampleSlice";
 import { useAppDispatch, useAppSelector } from "@/utils/redux";
 import Hotbar from "@/components/hotbar";
 import {router} from "next/client";
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function HomePage() {
     // Global state
