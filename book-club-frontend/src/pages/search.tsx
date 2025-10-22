@@ -5,6 +5,7 @@ import Head from "next/head";
 import { searchService } from "@/services/searchService";
 import { useRouter } from "next/router";
 // import {set} from "immer/src/utils/common";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 interface Book {
     key: string;

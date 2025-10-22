@@ -5,6 +5,8 @@ import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
 import { Grid, Box, CircularProgress } from "@mui/material";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
 interface Book {
     key: string;
     title: string;
