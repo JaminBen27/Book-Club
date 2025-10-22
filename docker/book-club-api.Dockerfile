@@ -1,5 +1,5 @@
 # Create a build of the project
-FROM gradle:8.9.0-jdk24 AS build
+FROM gradle:9.0.0-jdk24 AS build
 WORKDIR /build
 COPY . .
 
