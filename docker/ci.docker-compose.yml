@@ -20,6 +20,8 @@ services:
     restart: always
     ports:
       - '8080:8080'
+    expose:
+      - "3000"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/bookclub
       SPRING_DATASOURCE_USERNAME: root

@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@CrossOrigin(origins = "http://35.239.174.10:3000")
+@CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
 public class BookClubController {
     private final BookClubDB db;
 
@@ -56,7 +56,7 @@ public class BookClubController {
     private BookClubRepo brepo;
 
     @GetMapping("/api/bookClubs/filters")
-    @CrossOrigin(origins = "http://localhost:3000")
+    @CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
     public Map<String, List<String>> getFilterOptions() {
         List<String> all = brepo.findAll().stream()
                 .map(BookClub::getLocation)
@@ -71,7 +71,7 @@ public class BookClubController {
     }
 
     @DeleteMapping("/api/bookClubs/clear")
-    @CrossOrigin(origins = "http://localhost:3000")
+    @CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
     public ResponseEntity<Void> clearAllClubs() {
         brepo.deleteAll();
         return ResponseEntity.noContent().build();
