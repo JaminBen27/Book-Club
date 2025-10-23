@@ -87,24 +87,26 @@ export default function Club() {
                             <Typography variant="h3" align="center">
                                 Club
                             </Typography>
-                            <Typography variant="body1" color="text.secondary" align="center">
-                                this is where clubs will be.
-                            </Typography>
+                            <Stack direction="row" spacing={3} justifyContent="center">
+                                <Link href="/createClub">
+                                    <Button variant="text" color="info">
+                                        Create a Club
+                                    </Button>
+                                </Link>
+                                <Link href="/search_club">
+                                    <Button variant="text" color="info">
+                                        Find a Club
+                                    </Button>
+                                </Link>
+                                <Link href="/search_club">
+                                    <Button variant="text" color="info">
+                                        My Clubs
+                                    </Button>
+                                </Link>
+                            </Stack>
                         </CardContent>
                     </Card>
 
-                    <Stack direction="row" spacing={2} justifyContent="center">
-                        <Link href="/createClub">
-                            <Button variant="text" color="info">
-                                Create a Club
-                            </Button>
-                        </Link>
-                        <Link href="/search_club">
-                            <Button variant="text" color="info">
-                                Find a Club
-                            </Button>
-                        </Link>
-                    </Stack>
                     
                     {/* Empty table for future club data */}
                     <Card sx={{ width: 800 }} elevation={4}>
@@ -116,10 +118,10 @@ export default function Club() {
                                 <Table sx={{ minWidth: 650 }} aria-label="clubs table">
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell align="right">Group Name</TableCell>
-                                            <TableCell align="right">Description</TableCell>
-                                            <TableCell align="right">Schedule</TableCell>
-                                            <TableCell align="right">Location</TableCell>
+                                            <TableCell align="center">Group Name</TableCell>
+                                            <TableCell align="center">Description</TableCell>
+                                            <TableCell align="center">Schedule</TableCell>
+                                            <TableCell align="center">Location</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -134,10 +136,10 @@ export default function Club() {
                                     ) : (
                                         clubs.map((club) => (
                                         <TableRow key={club.id}>
-                                            <TableCell align="right">{club.name}</TableCell>
-                                            <TableCell align="right">{club.description}</TableCell>
-                                            <TableCell align="right">{club.meetingSchedule}</TableCell>
-                                            <TableCell align="right">{club.location}</TableCell>
+                                            <TableCell align="center">{club.name}</TableCell>
+                                            <TableCell align="center">{club.description}</TableCell>
+                                            <TableCell align="center">{club.meetingSchedule}</TableCell>
+                                            <TableCell align="center">{club.location}</TableCell>
                                         </TableRow>
                                         ))
                                     )}
