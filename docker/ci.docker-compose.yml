@@ -4,17 +4,13 @@ services:
     build:
       context: ../book-club-frontend
       dockerfile: ../docker/book-club-frontend.Dockerfile
-      args:
-        REACT_APP_API_URL: http://35.239.174.10:8080
     restart: always
+    environment:
+      NEXT_PUBLIC_API_URL: http://35.239.174.10:3000
     ports:
       - '3000:3000'
-    environment:
-      REACT_APP_API_URL: http://35.239.174.10:8080
     depends_on:
       - api
-    networks:
-      - bookclub-network
 
   api:
     image: book-club-api
@@ -31,8 +27,6 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
       - db
-    networks:
-      - bookclub-network
 
   db:
     image: mysql:8.4.2
@@ -45,15 +39,10 @@ services:
       MYSQL_DATABASE: bookclub
     volumes:
       - mysql-data:/var/lib/mysql
-    networks:
-      - bookclub-network
 
 volumes:
   mysql-data:
 
-networks:
-  bookclub-network:
-    driver: bridge
 
 # Note: we are taking advantage of the Docker network that is automatically created so
 # that these containers are able to communicate with each other.

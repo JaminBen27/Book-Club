@@ -1,32 +1,14 @@
-# Use official OpenJDK image
-FROM eclipse-temurin:24-jdk
-
-# Set working directory
-WORKDIR /app
-
-# Set JAVA_HOME explicitly
-ENV JAVA_HOME=/usr/lib/jvm/java-24-temurin
-ENV PATH="$JAVA_HOME/bin:$PATH"
-
-# Copy Gradle wrapper and build files first (for caching)
-COPY gradlew .
-COPY gradle gradle
-COPY build.gradle settings.gradle ./
-
-# Copy the rest of the project
+# Create a build of the project
+FROM gradle:9.0.0-jdk24 AS build
+WORKDIR /build
 COPY . .
 
-# Install dos2unix (fix Windows line endings)
-RUN apt-get update && apt-get install -y dos2unix
+RUN ./gradlew build --no-daemon -p .
 
-# Fix permissions and line endings
-RUN dos2unix gradlew && chmod +x gradlew
+# Copy the build artifacts
+FROM openjdk:24
+WORKDIR /app
+COPY --from=build /build/build/libs/book-club-api-1.0.0-SNAPSHOT.jar app.jar
 
-# Run Gradle build (skip tests for now)
-#RUN ./gradlew clean build -x test --no-daemon
-
-# Expose port for Spring Boot
-EXPOSE 8080
-
-# Run the Spring Boot JAR
-CMD ["java", "-jar", "build/bookclub-api-0.0.1-SNAPSHOT.jar"]
+# Run the app
+ENTRYPOINT exec java $JAVA_OPTS -jar app.jar

@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 const MOCK_USER = {
     name: "Firstname Lastname",
