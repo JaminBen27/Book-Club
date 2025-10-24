@@ -30,6 +30,7 @@ interface GroupLog {
 interface BookClub {
     id: number;
     name: string;
+    ownerName: string;
     description: string;
     location: string;
     meetingSchedule: string;
@@ -120,6 +121,7 @@ export default function Club() {
                                     <TableHead>
                                         <TableRow>
                                             <TableCell align="center">Group Name</TableCell>
+                                            <TableCell align="center">Owner Name</TableCell>
                                             <TableCell align="center">Description</TableCell>
                                             <TableCell align="center">Schedule</TableCell>
                                             <TableCell align="center">Location</TableCell>
@@ -138,6 +140,7 @@ export default function Club() {
                                         clubs.map((club) => (
                                         <TableRow key={club.id}>
                                             <TableCell align="center">{club.name}</TableCell>
+                                            <TableCell align="center">{club.ownerName}</TableCell>
                                             <TableCell align="center">{club.description}</TableCell>
                                             <TableCell align="center">{club.meetingSchedule}</TableCell>
                                             <TableCell align="center">{club.location}</TableCell>
