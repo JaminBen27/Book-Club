@@ -20,6 +20,8 @@ import {
 import { PhotoCamera } from "@mui/icons-material";
 import Hotbar from "@/components/hotbar";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
 type EditableProfile = {
   firstName: string;
   lastName: string;
