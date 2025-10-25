@@ -23,17 +23,25 @@ public class bookLog {
     @Column(name = "author")
     private String author;
 
-    @Column(name = "unique_key")
-    private String key;
+    @Column(name = "book_id")
+    private String bookId;
 
     @Column(name = "coverid")
     private String url;
 
-    public bookLog(String username, String title, String author, String key, String url) {
+    @Column(name = "description", length = 5000)
+    private String description;
+
+    @Column(name = "genre", length = 1000)
+    private String genre;
+
+    public bookLog(String username, String title, String author, String bookId, String url, String description, String genre) {
         this.username = username;
         this.title = title;
         this.author = author;
-        this.key = key;
+        this.bookId = bookId;
         this.url = url;
+        this.description = description;
+        this.genre = genre;
     }
 }

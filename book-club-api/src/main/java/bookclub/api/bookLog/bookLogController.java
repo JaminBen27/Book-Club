@@ -12,15 +12,27 @@ import java.util.List;
 @RequiredArgsConstructor
 public class bookLogController {
     private final bookLogService service;
+
     @PostMapping("/addBook")
     public ResponseEntity<String> register(@RequestBody bookLogRequest request) {
         String username = request.getUsername();
         String title = request.getTitle();
-        String author = request.getAuthor().toString();
-        author = author.replaceAll("[\\[\\]]", "");
-        String key = request.getKey();
+
+        // Convert author list to comma-separated string
+        String author = request.getAuthor() != null
+                ? String.join(", ", request.getAuthor())
+                : "";
+
+        String bookId = request.getBookId();
         String coverUrl = request.getUrl();
-        return service.addBook(username,title,author,key,coverUrl) ;
+        String description = request.getDescription();
+
+        // Convert genre list to comma-separated string
+        String genre = request.getGenre() != null
+                ? String.join(", ", request.getGenre())
+                : "";
+
+        return service.addBook(username, title, author, bookId, coverUrl, description, genre);
     }
 
     @GetMapping("/getBooks")

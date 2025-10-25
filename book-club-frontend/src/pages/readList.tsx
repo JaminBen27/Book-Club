@@ -28,14 +28,15 @@ export async function getReadList() {
         data: data
     };
 }
+
 interface Book {
-    key: string;
+    bookId: string;
     title: string;
     author: string;
+    description: string;
     url?: string | null;
+    genre: string;
 }
-
-const getID = (key: string) => key.trim().replace(/\/+$/, "").split("/").pop()!;
 
 function LoadingSpinner() {
     return (
@@ -60,7 +61,9 @@ export default function SearchResults() {
                         console.log('Book:', book);
                         console.log(`Title: ${book.title}`);
                         console.log(`Author: ${book.author}`);
-                        console.log(book.url);
+                        console.log(`Cover: ${book.url}`);
+                        console.log(`Description: ${book.description}`);
+                        console.log(`Genre: ${book.genre}`);
                     });
                 } else {
                     console.error("Search failed");
@@ -85,16 +88,16 @@ export default function SearchResults() {
                 <Box sx={{ px: 3, py: 2 }}>
                     <Grid container spacing={2}>
                         {books.map((b) => (
-                            <Grid key={b.key}>
+                            <Grid key={b.bookId}>
                                 <BookCard
                                     title={b.title}
-                                    author={b.author}
+                                    author={Array.isArray(b.author) ? b.author : b.author}
                                     coverurl={b.url ?? undefined}
 
-                                    onClick={() => {
-                                        //sessionStorage.setItem("selectedBook", JSON.stringify(b)); // This is caching I think???
-                                        router.push(`/book/${getID(b.key)}`);
-                                    }}
+                                    // onClick={() => {
+                                    //     sessionStorage.setItem("selectedBook", JSON.stringify(b));
+                                    //     router.push(`/book/${b.bookId}`);
+                                    // }}
                                 />
                             </Grid>
                         ))}

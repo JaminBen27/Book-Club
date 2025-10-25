@@ -17,6 +17,8 @@ import {
 } from "@mui/material";
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
+import Link from "next/link";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 const MOCK_USER = {
@@ -138,9 +140,9 @@ export default function Profile() {
                                 </Stack>
                             </Grid>
                             <Grid>
-                                <Stack direction="row" spacing={1}>
-                                    <Button variant="outlined">Edit Profile</Button>
-                                </Stack>
+                            <Link href="/edit-profile" style={{ textDecoration: "none" }}>
+                                <Button variant="outlined">Edit Profile</Button>
+                            </Link>
                             </Grid>
                         </Grid>
                     </CardContent>
