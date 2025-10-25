@@ -1,4 +1,4 @@
-package bookclub.api.Invitations;
+/*package bookclub.api.Invitations;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.*;
@@ -85,3 +85,4 @@ public class Invite {
     }
 }
 
+*/

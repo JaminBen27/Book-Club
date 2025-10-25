@@ -37,10 +37,10 @@ export default function CreateClubPage() {
 
     const clubPayload = {
       name,
+      ownerName: storedUsername,
       description,
       location,
       meetingSchedule,
-      ownerName: storedUsername,
     };
     console.log("Sending payload:", clubPayload);
 
