@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import Head from "next/head";
 import {
     Button,
@@ -17,29 +17,14 @@ import {router} from "next/client";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 export default function HomePage() {
-    // Global state
-    const count = useAppSelector((state) => state.sample.count);
-    const dispatch = useAppDispatch();
+    const [username, setUsername] = useState("");
 
-    // Local state
-    const [textValue, setTextValue] = useState("");
-
-    // Callback functions
-    const onButtonPress = () => {
-        alert("You pressed a button!");
-    };
-
-    const onOtherButtonPress = () => {
-        alert(`The text field says this: ${textValue}`);
-    };
-
-    const incrementCounter = () => {
-        dispatch(addToCounter(1));
-    };
-
-    const decrementCounter = () => {
-        dispatch(addToCounter(-1));
-    };
+    useEffect(() => {
+        const storedUsername = localStorage.getItem("username");
+        if (storedUsername) {
+            setUsername(storedUsername);
+        }
+    }, []);
     const handleLogout = ()=> {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
