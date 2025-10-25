@@ -20,5 +20,4 @@ public class BookClubDB {
         return repo.findByName(name);
     }
 
-
 }

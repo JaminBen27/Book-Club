@@ -7,10 +7,11 @@ export interface ClubSearchFilters {
     location?: string;
     meetingSchedule?: string;
 }
-
+//const storedUsername = localStorage.getItem("username");
 export interface BookClub {
     id: number;
     name: string;
+    ownerName: string;
     description: string;
     location: string;
     meetingSchedule: string;

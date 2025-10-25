@@ -9,7 +9,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 interface BookClub {
     id: number;
     name: string;
-    //ownerName: string;
+    ownerName: string;
     description: string;
     location: string;
     meetingSchedule: string;
@@ -164,6 +164,7 @@ const ClubCard = ({ club, onJoin }: { club: BookClub; onJoin: (clubId: number) =
     <div style={{ backgroundColor: "#1e1e1e", padding: "20px", borderRadius: "8px", marginBottom: "15px", border: "1px solid #333" }}>
         <h3 style={{ marginTop: 0 }}>{club.name}</h3>
         <p>{club.description}</p>
+        <p><strong>Owner:</strong> {club.ownerName}</p>
         <p><strong>Location:</strong> {club.location}</p>
         <p><strong>Meeting Schedule:</strong> {club.meetingSchedule}</p>
         <button onClick={() => onJoin(club.id)}>Join</button>
