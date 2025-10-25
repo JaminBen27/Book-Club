@@ -63,7 +63,7 @@ export default function BookPage() {
         if (cached) {
             try {
                 const parsed = JSON.parse(cached);
-                if (parsed?.key) {
+                if (parsed?.bookId) {
                     setBook(parsed);
                     setLoading(false);
                     return;
@@ -102,8 +102,10 @@ export default function BookPage() {
             username: username,
             title: book.title,
             author: book.author,
-            key: book.key,
-            url: book.coverid
+            bookId: book.bookId,
+            url: book.coverid,
+            description: book.description,
+            genre: book.genre
         };
         const result = await addBookToReadingList(bookData);
 
@@ -150,8 +152,10 @@ export default function BookPage() {
     }
 
     const title = book.title ?? "Untitled";
-    const author = book.author ?? "Unknown";
-    const coverid = book.coverid ?? "/placeholder.png"
+    const author = Array.isArray(book.author) ? book.author.join(", ") : (book.author ?? "Unknown");
+    const coverid = book.coverid ?? "/placeholder.png";
+    const description = book.description ?? "No description available.";
+    const genre = Array.isArray(book.genre) ? book.genre : [];
 
     return (
         <>
@@ -195,6 +199,15 @@ export default function BookPage() {
                                 {author}
                             </Typography>
 
+                            {/* Genre chips */}
+                            {genre.length > 0 && (
+                                <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                                    {genre.map((g: string, idx: number) => (
+                                        <Chip key={idx} label={g} size="small" />
+                                    ))}
+                                </Stack>
+                            )}
+
                             {/* Action buttons with functionality */}
                             <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
                                 <Button
@@ -217,7 +230,7 @@ export default function BookPage() {
                                 <CardContent>
                                     <Typography variant="h6" gutterBottom>Description</Typography>
                                     <Typography variant="body1" sx={{ whiteSpace: "pre-wrap" }}>
-                                        {"Description here"}
+                                        {description}
                                     </Typography>
                                 </CardContent>
                             </Card>

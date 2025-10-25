@@ -10,17 +10,18 @@ import java.util.List;
 public class bookLogService {
 
     private final bookLogRepo bookLogRepo;
+
     @Autowired
     public bookLogService(bookLogRepo bookLogRepo) {
         this.bookLogRepo = bookLogRepo;
     }
 
-    public ResponseEntity<String> addBook(String username, String title, String author, String key, String url) {
-        bookLog bookLog = new bookLog(username, title, author, key, url);
+    public ResponseEntity<String> addBook(String username, String title, String author, String bookId,
+                                          String url, String description, String genre) {
+        bookLog bookLog = new bookLog(username, title, author, bookId, url, description, genre);
         bookLogRepo.save(bookLog);
         return ResponseEntity.ok("Book added successfully");
     }
-
 
     public ResponseEntity<List<bookLog>> getBooks(String username) {
         List<bookLog> books = bookLogRepo.findByUsername(username);

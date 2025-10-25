@@ -13,6 +13,8 @@ public class bookLogRequest {
     private String username;
     private String title;
     private List<String> author;
-    private String key;
+    private String bookId;
     private String url;
+    private String description;
+    private List<String> genre;
 }

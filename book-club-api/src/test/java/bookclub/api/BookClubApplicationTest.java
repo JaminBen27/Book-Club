@@ -1,12 +1,10 @@
 package bookclub.api;
 
 import bookclub.api.Groups.*;
-import bookclub.api.Security.Token.*;
 import bookclub.api.Security.User.*;
 import bookclub.api.Security.config.JwtService;
 import bookclub.api.auth.*;
-import bookclub.api.auth.RegisterRequest;
-import bookclub.api.openLibrary.*;
+import bookclub.api.googleBooks.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
@@ -15,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.*;
 import org.springframework.security.authentication.AuthenticationManager;
