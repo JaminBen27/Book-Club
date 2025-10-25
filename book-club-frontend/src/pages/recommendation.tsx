@@ -48,20 +48,19 @@ async function getRecommendation(books: any[]) {
     return await response.json();
 }
 
-async function getReadList() {
-    const username = localStorage.getItem("username");
-    const url = `${API_BASE_URL}/book/getBooks?username=${username}`;
+async function getReadList(username: string | null) {
+  const url = `${API_BASE_URL}/book/getBooks?username=${username}`;
 
-    const response = await fetch(url, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" },
-    });
+  const response = await fetch(url, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
 
-    if (!response.ok) {
-        throw new Error(`Error making request: ${response.status}`);
-    }
+  if (!response.ok) {
+    throw new Error(`Error making request: ${response.status}`);
+  }
 
-    return await response.json();
+  return await response.json();
 }
 
 export default function RecommendationPage() {
@@ -77,7 +76,9 @@ export default function RecommendationPage() {
 
         try {
             // Get user's reading list
-            const books = await getReadList();
+            if (typeof window === "undefined") return;
+            const username = localStorage.getItem("username");
+            const books = await getReadList(username);
 
             if (!books || books.length === 0) {
                 setError("You need to add books to your reading list first!");
