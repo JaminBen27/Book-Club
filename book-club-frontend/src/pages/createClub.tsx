@@ -33,12 +33,14 @@ export default function CreateClubPage() {
       setError("Please fill out all required fields.");
       return;
     }
+    const storedUsername = localStorage.getItem("username");
 
     const clubPayload = {
       name,
       description,
       location,
-      meetingSchedule
+      meetingSchedule,
+      ownerName: storedUsername,
     };
     console.log("Sending payload:", clubPayload);
 

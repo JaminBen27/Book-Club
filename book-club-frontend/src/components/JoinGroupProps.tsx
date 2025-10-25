@@ -7,7 +7,6 @@ interface JoinGroupProps {
 
 export default function JoinGroupButton({ username, groupId }: JoinGroupProps) {
   const [message, setMessage] = useState("");
-
   const joinGroup = async () => {
     try {
       const res = await fetch("http://localhost:8080/api/groupLog/join", {
