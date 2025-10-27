@@ -12,11 +12,16 @@ jobs:
     env:
       JAVA_VERSION: '24'
       PROJECT_PATH: ./book-club-api
+      FRONTEND_PATH: ./book-club-frontend
+      NODE_VERSION: '20'
 
     steps:
       - name: Checkout
         uses: actions/checkout@v3
 
+      # -----------------------------
+      # Java backend setup
+      # -----------------------------
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -36,22 +41,45 @@ jobs:
       - name: Run Gradle tests
         working-directory: ${{ env.PROJECT_PATH }}
         run: |
-          # make sure wrapper is executable
           if [ -f ./gradlew ]; then chmod +x ./gradlew; fi
-
-          # run tests (fail the job if tests fail)
           ./gradlew test --no-daemon --stacktrace
 
       - name: Upload JUnit test results (artifact)
-        if: always() # upload even on failure so you can inspect xmls
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: junit-test-results
           path: ${{ env.PROJECT_PATH }}/build/test-results/test/*.xml
 
-      - name: Build & Start Docker Compose (deploy)
-        # only run deploy after tests passed
+      # -----------------------------
+      # Frontend setup + cache
+      # -----------------------------
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Cache node_modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.FRONTEND_PATH }}/node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('./book-club-frontend/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      - name: Install frontend dependencies
+        working-directory: ${{ env.FRONTEND_PATH }}
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: ${{ env.FRONTEND_PATH }}
+        run: npm run build
+
+      # -----------------------------
+      # Docker compose build & deploy
+      # -----------------------------
+      - name: Build & Start Docker Compose
         if: success()
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build
-
