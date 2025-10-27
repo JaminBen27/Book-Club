@@ -10,6 +10,8 @@ public class BookClub {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String ownerName;
+
     private String name;
     private String description;
     private String location;
@@ -22,6 +24,14 @@ public class BookClub {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
     }
 
     public String getName() {
@@ -55,10 +65,12 @@ public class BookClub {
     public void setMeetingSchedule(String meetingSchedule) {
         this.meetingSchedule = meetingSchedule;
     }
+
     @Override
     public String toString() {
         return "BookClub{" +
                 "id=" + id +
+                ", owner_name='" + ownerName + '\'' +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
                 ", location='" + location + '\'' +

@@ -22,7 +22,7 @@ public class BookClubController {
 
     @PutMapping("/create/bookClub")
     public ResponseEntity<BookClub> addClub(@RequestBody BookClub bookClub) {
-        System.out.println("ADFSKJAHSDKJFH");
+        //Chat gpt!! this prints everything right and it prints all owner names correctly
         System.out.println("Saving club: " + bookClub);
 
         return ResponseEntity.ok(db.addClub(bookClub));
@@ -36,6 +36,19 @@ public class BookClubController {
     @PostMapping("/api/bookClubs/search")
     @CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
     public ResponseEntity<List<BookClub>> searchClubs(@RequestBody Map<String, String> filters) {
+        /*List<BookClub>newC = (List<BookClub>) getAllClubs();
+        for (BookClub bookClub : newC) {
+            System.out.println("CLUB");
+            System.out.println(bookClub);
+        }*/
+
+        //Chat gpt!! this prints everything right but it prints all owner names as null
+        List<String> all = brepo.findAll().stream()
+                .map(BookClub::getOwnerName)
+                .collect(Collectors.toList());
+        System.out.println("All ownersAH from DB: " + all);
+
+
         System.out.println("Received search request with filters: " + filters);
 
         String query = filters.get("query");
@@ -46,6 +59,9 @@ public class BookClubController {
         if (location != null && location.trim().isEmpty()) location = null;
 
         List<BookClub> results = brepo.searchClubs(query, location);
+        for(BookClub bookClub : results) {
+            System.out.println("Found club: " + bookClub);
+        }
         return ResponseEntity.ok(results);
     }
 
@@ -82,6 +98,12 @@ public class BookClubController {
         return brepo.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/api/bookClubs")
+    public ResponseEntity<List<BookClub>> getAllClubs() {
+        List<BookClub> clubs = brepo.findAll();
+        return ResponseEntity.ok(clubs);
     }
 
 }

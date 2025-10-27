@@ -76,7 +76,7 @@ export default function Login() {
                             <Stack alignItems="center" spacing={5} component="form" onSubmit={handleSubmit}>
 
                                 <Typography variant="h3" align="center">
-                                    Word Up "Hello World"
+                                    Word Up
                                 </Typography>
                                 <Typography variant="h5" align="center">
                                     Login

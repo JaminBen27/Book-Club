@@ -33,12 +33,14 @@ export default function CreateClubPage() {
       setError("Please fill out all required fields.");
       return;
     }
+    const storedUsername = localStorage.getItem("username");
 
     const clubPayload = {
       name,
+      ownerName: storedUsername,
       description,
       location,
-      meetingSchedule
+      meetingSchedule,
     };
     console.log("Sending payload:", clubPayload);
 
@@ -96,7 +98,7 @@ export default function CreateClubPage() {
         value={name}
         onChange={(e) => setName(e.target.value)}
         required
-      />
+      />  
 
       <TextField
         label="Description"
