@@ -55,16 +55,44 @@ export default function Club() {
     const fetchUserClubs = async () => {
         try {
         const res = await fetch(`http://localhost:8080/api/groupLog/user/${username}`);
-        const groupLogs: GroupLog[] = await res.json();
+        
+        // Check if response is ok and has content
+        if (!res.ok) {
+            console.error(`Failed to fetch group logs: ${res.status} ${res.statusText}`);
+            return;
+        }
+        
+        const text = await res.text();
+        if (!text.trim()) {
+            console.log("No group logs found for user");
+            setClubs([]);
+            return;
+        }
+        
+        const groupLogs: GroupLog[] = JSON.parse(text);
 
-        const clubFetches = groupLogs.map((log) =>
-            fetch(`http://localhost:8080/api/bookClubs/${log.groupId}`).then((res) =>
-            res.json()
-            )
-        );
+        const clubFetches = groupLogs.map(async (log) => {
+            try {
+                const clubRes = await fetch(`http://localhost:8080/api/bookClubs/${log.groupId}`);
+                if (!clubRes.ok) {
+                    console.error(`Failed to fetch club ${log.groupId}: ${clubRes.status} ${clubRes.statusText}`);
+                    return null;
+                }
+                const clubText = await clubRes.text();
+                if (!clubText.trim()) {
+                    console.error(`Empty response for club ${log.groupId}`);
+                    return null;
+                }
+                return JSON.parse(clubText);
+            } catch (err) {
+                console.error(`Error parsing club ${log.groupId}:`, err);
+                return null;
+            }
+        });
 
         const clubData = await Promise.all(clubFetches);
-        setClubs(clubData);
+        // Filter out null values (failed fetches)
+        setClubs(clubData.filter(club => club !== null));
         } catch (err) {
         console.error("Error loading user's clubs", err);
         }

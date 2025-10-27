@@ -46,6 +46,8 @@ export default function BookPage() {
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState<string | null>(null);
     const [book, setBook] = React.useState<any | null>(null);
+    const [group, setGroup] = React.useState<any | null>(null);
+
     const [snackbar, setSnackbar] = React.useState({
         open: false,
         message: "",
@@ -127,7 +129,15 @@ export default function BookPage() {
     };
 
     const handleAddToReadingGroup = () => {
-        // Placeholder for reading group functionality
+        const username = typeof window !== "undefined"
+            ? localStorage.getItem("username")
+            : null;
+        const groupData = {
+            username: username,
+            group_id: group.group_id,
+        }
+
+
     };
 
     if (loading) {

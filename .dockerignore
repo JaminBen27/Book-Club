@@ -1,0 +1,33 @@
+# Node modules
+**/node_modules
+**/.next
+**/build
+**/dist
+
+# Git
+**/.git
+**/.gitignore
+
+# IDEs
+**/.idea
+**/.vscode
+**/.vs
+
+# Test results
+**/test-results
+**/coverage
+
+# OS files
+**/.DS_Store
+**/Thumbs.db
+
+# Other projects
+book-club-frontend/
+docker/
+
+# Gradle (except the wrapper needed for build)
+**/.gradle
+**/build
+!gradle/wrapper/gradle-wrapper.jar
+!gradlew
+!gradlew.bat
