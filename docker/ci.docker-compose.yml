@@ -1,22 +1,37 @@
+# docker/ci.docker-compose.yml - Optimized
+
 services:
   frontend:
     image: book-club-frontend
     build:
       context: ../book-club-frontend
       dockerfile: ../docker/book-club-frontend.Dockerfile
+      # Enable BuildKit cache for faster rebuilds
+      cache_from:
+        - book-club-frontend:latest
     restart: always
     environment:
       NEXT_PUBLIC_API_URL: http://35.239.174.10:3000
     ports:
       - '3000:3000'
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   api:
     image: book-club-api
     build:
       context: ../book-club-api
       dockerfile: ../docker/book-club-api.Dockerfile
+      # Enable BuildKit cache for faster rebuilds
+      cache_from:
+        - book-club-api:latest
     restart: always
     ports:
       - '8080:8080'
@@ -26,7 +41,14 @@ services:
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   db:
     image: mysql:8.4.2
@@ -39,10 +61,15 @@ services:
       MYSQL_DATABASE: bookclub
     volumes:
       - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 volumes:
   mysql-data:
-
 
 # Note: we are taking advantage of the Docker network that is automatically created so
 # that these containers are able to communicate with each other.
