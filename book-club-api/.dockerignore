@@ -1,0 +1,49 @@
+# Build outputs
+build
+target
+out
+*.jar
+*.war
+
+# Gradle
+.gradle
+gradle-wrapper.jar
+
+# IDE
+.idea
+.vscode
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local env
+.env
+.env*.local
+
+# Git
+.git
+.gitignore
+README.md
+
+# CI/CD
+.github
+.gitlab-ci.yml
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Test outputs
+test-results
+reports
