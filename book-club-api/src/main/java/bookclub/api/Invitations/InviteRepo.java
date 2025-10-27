@@ -1,4 +1,4 @@
-/*package bookclub.api.Invitations;
+package bookclub.api.Invitations;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -10,4 +10,4 @@ public interface InviteRepo extends JpaRepository<Invite, Long> {
 
     List<Invite> findByBookClub(Long clubId);
 
-}*/
+}

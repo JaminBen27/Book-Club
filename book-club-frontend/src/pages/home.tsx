@@ -13,11 +13,12 @@ import Link from "next/link";
 import { addToCounter } from "@/utils/slices/sampleSlice";
 import { useAppDispatch, useAppSelector } from "@/utils/redux";
 import Hotbar from "@/components/hotbar";
-import {router} from "next/client";
+import {useRouter} from "next/router";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 export default function HomePage() {
     const [username, setUsername] = useState("");
+    const router = useRouter();
 
     useEffect(() => {
         const storedUsername = localStorage.getItem("username");
@@ -55,11 +56,16 @@ export default function HomePage() {
 
                         {/* Here is a link to another page */}
 
-                        <Link href="/clubs">
-                            <Button variant="contained" color="success">
-                                Clubs
-                            </Button>
-                        </Link>
+                        <Button 
+                            variant="contained" 
+                            color="success"
+                            onClick={() => {
+                                console.log("Clubs button clicked");
+                                window.location.href = "/clubs";
+                            }}
+                        >
+                            Clubs
+                        </Button>
                         <Link href="/readList">
                             <Button variant="contained" color="success">
                                 readList

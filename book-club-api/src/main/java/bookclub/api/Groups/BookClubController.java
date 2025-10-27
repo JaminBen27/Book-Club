@@ -36,11 +36,11 @@ public class BookClubController {
     @PostMapping("/api/bookClubs/search")
     @CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
     public ResponseEntity<List<BookClub>> searchClubs(@RequestBody Map<String, String> filters) {
-        List<BookClub>newC = (List<BookClub>) getAllClubs();
+        /*List<BookClub>newC = (List<BookClub>) getAllClubs();
         for (BookClub bookClub : newC) {
             System.out.println("CLUB");
             System.out.println(bookClub);
-        }
+        }*/
 
         //Chat gpt!! this prints everything right but it prints all owner names as null
         List<String> all = brepo.findAll().stream()

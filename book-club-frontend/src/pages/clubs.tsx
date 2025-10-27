@@ -1,7 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Head from "next/head";
 import Link from "next/link";
-import { useEffect } from "react";
 
 import {
     Button,
@@ -30,7 +29,7 @@ interface GroupLog {
 interface BookClub {
     id: number;
     name: string;
-    ownerName: string;
+    ownerName?: string;
     description: string;
     location: string;
     meetingSchedule: string;
@@ -38,6 +37,8 @@ interface BookClub {
 export default function Club() {
     const [clubs, setClubs] = useState<BookClub[]>([]);
     const [username, setUsername] = useState<string | null>(null);
+    
+    console.log("Clubs page rendering, username:", username, "clubs:", clubs);
 
 // Load username from localStorage (client-side only)
     useEffect(() => {
@@ -70,6 +71,7 @@ export default function Club() {
         }
         
         const groupLogs: GroupLog[] = JSON.parse(text);
+        console.log("Group logs found:", groupLogs);
 
         const clubFetches = groupLogs.map(async (log) => {
             try {
@@ -91,8 +93,11 @@ export default function Club() {
         });
 
         const clubData = await Promise.all(clubFetches);
+        console.log("Raw club data:", clubData);
         // Filter out null values (failed fetches)
-        setClubs(clubData.filter(club => club !== null));
+        const validClubs = clubData.filter(club => club !== null);
+        console.log("Valid clubs:", validClubs);
+        setClubs(validClubs);
         } catch (err) {
         console.error("Error loading user's clubs", err);
         }
@@ -103,6 +108,8 @@ export default function Club() {
 
       
 
+    console.log("About to render clubs page");
+    
     return (
         <>
             <Head>
@@ -128,7 +135,7 @@ export default function Club() {
                                         Find a Club
                                     </Button>
                                 </Link>
-                                <Link href="/search_club">
+                                <Link href="/Invitations">
                                     <Button variant="text" color="info">
                                         Invitations
                                     </Button>
@@ -138,7 +145,7 @@ export default function Club() {
                     </Card>
 
                     
-                    {/* Empty table for future club data */}
+                    {/* Club data table */}
                     <Card sx={{ width: 800 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h5" align="center" sx={{ marginBottom: 2 }}>
@@ -158,7 +165,7 @@ export default function Club() {
                                     <TableBody>
                                         {clubs.length === 0 ? (
                                         <TableRow>
-                                        <TableCell colSpan={4} align="center">
+                                        <TableCell colSpan={5} align="center">
                                             <Typography variant="body2" color="text.secondary">
                                             No clubs available yet.
                                             </Typography>
@@ -168,7 +175,7 @@ export default function Club() {
                                         clubs.map((club) => (
                                         <TableRow key={club.id}>
                                             <TableCell align="center">{club.name}</TableCell>
-                                            <TableCell align="center">{club.ownerName}</TableCell>
+                                            <TableCell align="center">{club.ownerName || 'N/A'}</TableCell>
                                             <TableCell align="center">{club.description}</TableCell>
                                             <TableCell align="center">{club.meetingSchedule}</TableCell>
                                             <TableCell align="center">{club.location}</TableCell>

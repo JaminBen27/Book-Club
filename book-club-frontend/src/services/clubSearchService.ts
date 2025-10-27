@@ -27,20 +27,36 @@ export interface ClubSearchResponse {
 export const clubSearchService = async (
     filters: ClubSearchFilters = {}
 ): Promise<ClubSearchResponse> => {
-    const response = await fetch(`${API_BASE_URL}/api/bookClubs/search`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            // You can also add Authorization headers here if needed
-        },
-        body: JSON.stringify(filters),
-    });
+    // If no filters are provided, get all clubs
+    const hasFilters = Object.values(filters).some(value => value && value.trim() !== '');
+    
+    let response;
+    
+    if (hasFilters) {
+        // Use search endpoint when filters are provided
+        response = await fetch(`${API_BASE_URL}/api/bookClubs/search`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(filters),
+        });
+    } else {
+        // Use direct endpoint to get all clubs when no filters
+        response = await fetch(`${API_BASE_URL}/api/bookClubs`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+    }
 
     if (!response.ok) {
-        throw new Error(`Failed to fetch clubs: ${response.statusText}`);
+        throw new Error(`Failed to fetch clubs: ${response.status} ${response.statusText}`);
     }
 
     const data = await response.json();
+    console.log("API Response:", data);
 
     return {
         status: response.status,

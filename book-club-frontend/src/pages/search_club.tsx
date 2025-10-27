@@ -56,6 +56,7 @@ const SearchClubPage = () => {
 
     const handleSearch = async () => {
         try {
+            console.log("Searching with filters:", { query, ...filters });
             const response = await clubSearchService({
                 query,
                 ...filters
@@ -65,11 +66,12 @@ const SearchClubPage = () => {
                 setClubs(response.data);
                 console.log("Search results:", response.data);
             } else {
-                alert("Search failed, please try again.");
+                console.error("Search failed with status:", response.status);
+                alert(`Search failed with status ${response.status}. Please try again.`);
             }
         } catch (error) {
             console.error("Error during search:", error);
-            alert("An error occurred. Please try again later.");
+            alert(`Search error: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
     };
 
