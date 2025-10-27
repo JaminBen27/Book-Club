@@ -26,10 +26,27 @@ public class InviteController {
      * GET /api/invitations/user/{username}
      */
     @GetMapping("/user/{username}")
-    public ResponseEntity<List<Invitation>> getUserInvitations(@PathVariable String username) {
+    public ResponseEntity<List<InvitationResponse>> getUserInvitations(@PathVariable String username) {
         try {
-            List<Invitation> invitations = invitationService.getInvitationsByUsername(username);
+            List<InvitationResponse> invitations = invitationService.getInvitationsWithClubNamesByUsername(username);
             return ResponseEntity.ok(invitations);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * Get a specific invitation by ID
+     * GET /api/invitations/{invitationId}
+     */
+    @GetMapping("/{invitationId}")
+    public ResponseEntity<InvitationResponse> getInvitation(@PathVariable Long invitationId) {
+        try {
+            Optional<InvitationResponse> invitationOpt = invitationService.getInvitationWithClubNameById(invitationId);
+            if (invitationOpt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+            return ResponseEntity.ok(invitationOpt.get());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -100,27 +117,23 @@ public class InviteController {
 
             Invitation invitation = invitationOpt.get();
 
-            if (!"pending".equals(invitation.getStatus())) {
+            if (invitation.getStatus() != InviteStatus.PENDING) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                         .body("Invitation is not pending");
             }
 
             // Add user to the club
-            GroupLog groupLog = new GroupLog();
-            groupLog.setUsername(invitation.getInviteeUsername());
-            groupLog.setGroupId(invitation.getClubId());
-
-            groupLogService.joinGroup(invitation.getInviteeUsername(), invitation.getClubId());
-
-            if (groupLog != null) {
+            try {
+                groupLogService.joinGroup(invitation.getInviteeUsername(), invitation.getClubId());
+                
                 // Update invitation status
                 invitation.setStatus(InviteStatus.ACCEPTED);
                 invitationService.saveInvitation(invitation);
 
                 return ResponseEntity.ok("Invitation accepted successfully");
-            } else {
+            } catch (Exception e) {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body("Failed to join the club");
+                        .body("Failed to join the club: " + e.getMessage());
             }
 
         } catch (Exception e) {
@@ -145,7 +158,7 @@ public class InviteController {
 
             Invitation invitation = invitationOpt.get();
 
-            if (!"pending".equals(invitation.getStatus())) {
+            if (invitation.getStatus() != InviteStatus.PENDING) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                         .body("Invitation is not pending");
             }

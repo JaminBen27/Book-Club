@@ -119,9 +119,13 @@ const InvitationsPage = () => {
     const loadInvitations = async () => {
         try {
             const res = await fetch(`${API_BASE_URL}/api/invitations/user/${username}`);
-            if (!res.ok) return;
+            if (!res.ok) {
+                console.error("Failed to fetch invitations:", res.status, res.statusText);
+                return;
+            }
             
             const data = await res.json();
+            console.log("Loaded invitations:", data);
             setInvitations(data);
         } catch (err) {
             console.error("Error loading invitations:", err);
@@ -163,17 +167,32 @@ const InvitationsPage = () => {
 
     const handleInvitationResponse = async (invitationId: number, action: 'accept' | 'decline') => {
         try {
+            console.log(`Attempting to ${action} invitation ${invitationId}`);
+            
+            // First, let's get the current invitation to see its status
+            const getRes = await fetch(`${API_BASE_URL}/api/invitations/${invitationId}`);
+            if (getRes.ok) {
+                const invitationData = await getRes.json();
+                console.log("Current invitation data:", invitationData);
+                console.log("Current status:", invitationData.status);
+                console.log("Status type:", typeof invitationData.status);
+            }
+            
             const res = await fetch(`${API_BASE_URL}/api/invitations/${invitationId}/${action}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
             });
+
+            console.log(`Response status: ${res.status}`);
+            const responseText = await res.text();
+            console.log(`Response: ${responseText}`);
 
             if (res.status === 200) {
                 alert(`Invitation ${action}ed successfully!`);
                 loadInvitations(); // Refresh invitations
                 loadUserClubs(); // Refresh clubs in case they joined
             } else {
-                alert(`Failed to ${action} invitation.`);
+                alert(`Failed to ${action} invitation: ${responseText}`);
             }
         } catch (err) {
             console.error(`Error ${action}ing invitation:`, err);
@@ -292,26 +311,24 @@ const InvitationsPage = () => {
                                                 />
                                             </Box>
                                             
-                                            {invitation.status === 'pending' && (
-                                                <Stack direction="row" spacing={1}>
-                                                    <Button
-                                                        variant="contained"
-                                                        color="success"
-                                                        size="small"
-                                                        onClick={() => handleInvitationResponse(invitation.id, 'accept')}
-                                                    >
-                                                        Accept
-                                                    </Button>
-                                                    <Button
-                                                        variant="contained"
-                                                        color="error"
-                                                        size="small"
-                                                        onClick={() => handleInvitationResponse(invitation.id, 'decline')}
-                                                    >
-                                                        Decline
-                                                    </Button>
-                                                </Stack>
-                                            )}
+                                            <Stack direction="row" spacing={1}>
+                                                <Button
+                                                    variant="contained"
+                                                    color="success"
+                                                    size="small"
+                                                    onClick={() => handleInvitationResponse(invitation.id, 'accept')}
+                                                >
+                                                    Accept
+                                                </Button>
+                                                <Button
+                                                    variant="contained"
+                                                    color="error"
+                                                    size="small"
+                                                    onClick={() => handleInvitationResponse(invitation.id, 'decline')}
+                                                >
+                                                    Decline
+                                                </Button>
+                                            </Stack>
                                         </Stack>
                                     </CardContent>
                                 </Card>

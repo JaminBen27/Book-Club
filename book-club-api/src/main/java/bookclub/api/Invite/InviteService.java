@@ -1,5 +1,7 @@
 package bookclub.api.Invite;
 
+import bookclub.api.Groups.BookClub;
+import bookclub.api.Groups.BookClubRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +13,9 @@ public class InviteService {
 
     @Autowired
     private InviteRepo invitationRepository;
+
+    @Autowired
+    private BookClubRepo bookClubRepo;
 
     /**
      * Save an invitation
@@ -98,6 +103,42 @@ public class InviteService {
      */
     public List<Invitation> getAllInvitations() {
         return invitationRepository.findAll();
+    }
+
+    /**
+     * Get all invitations for a specific user with club names
+     */
+    public List<InvitationResponse> getInvitationsWithClubNamesByUsername(String username) {
+        List<Invitation> invitations = invitationRepository.findByInviteeUsernameOrderByCreatedAtDesc(username);
+        return invitations.stream()
+                .map(invitation -> {
+                    String clubName = getClubNameById(invitation.getClubId());
+                    return new InvitationResponse(invitation, clubName);
+                })
+                .toList();
+    }
+
+    /**
+     * Get invitation by ID with club name
+     */
+    public Optional<InvitationResponse> getInvitationWithClubNameById(Long id) {
+        Optional<Invitation> invitationOpt = invitationRepository.findById(id);
+        if (invitationOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        
+        Invitation invitation = invitationOpt.get();
+        String clubName = getClubNameById(invitation.getClubId());
+        return Optional.of(new InvitationResponse(invitation, clubName));
+    }
+
+    /**
+     * Helper method to get club name by ID
+     */
+    private String getClubNameById(Long clubId) {
+        return bookClubRepo.findById(clubId)
+                .map(BookClub::getName)
+                .orElse("Unknown Club");
     }
 }
 
