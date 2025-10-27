@@ -1,9 +1,9 @@
 import React from 'react';
-import { 
-    AppBar, 
-    Toolbar, 
-    IconButton, 
-    Typography, 
+import {
+    AppBar,
+    Toolbar,
+    IconButton,
+    Typography,
     Button,
     Avatar,
     Box,
@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { HomeRounded, GroupsRounded } from '@mui/icons-material';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
@@ -92,10 +93,10 @@ export default function Hotbar() {
 
         const response = await searchService({query: query});
         response.data.forEach((book: Book) => {
-                console.log('Book:', book);
-                console.log(`Title: ${book.title}, Author: ${book.author}`);
-                console.log(`Author: ${book.author}`);
-                console.log(book.coverid);
+            console.log('Book:', book);
+            console.log(`Title: ${book.title}, Author: ${book.author}`);
+            console.log(`Author: ${book.author}`);
+            console.log(book.coverid);
         });
 
         router.push(`/search-results?query=${encodeURIComponent(query)}`);
@@ -106,18 +107,25 @@ export default function Hotbar() {
             <AppBar position="static">
                 <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <IconButton 
-                            edge="start" 
-                            color="inherit" 
-                            aria-label="open navigation menu" 
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <IconButton
+                            edge="start"
+                            color="inherit"
+                            aria-label="open navigation menu"
                             aria-controls={menuOpen ? "hotbar-menu" : undefined}
                             aria-haspopup="true"
                             aria-expanded={menuOpen ? "true" : undefined}
                             onClick={handleMenuOpen}
-                            sx={{ mr: 2 }}
                         >
                             <MenuIcon />
+                        </IconButton>
+
+                        <IconButton
+                            color="inherit"
+                            aria-label="go back"
+                            onClick={() => router.back()}
+                        >
+                            <ArrowBackIcon />
                         </IconButton>
 
                         <Menu
@@ -141,17 +149,18 @@ export default function Hotbar() {
                                 <ListItemText primary="Clubs" />
                             </MenuItem>
                         </Menu>
-                    
+
                     </Box>
 
-                    <Box 
+                    <Box
                         sx={{
-                            position: 'absolute',
-                            left: '60%',
-                            transform: 'translateX(-50%)',
-                            width: { xs: '70%', sm: '60%', md: '50%' },
-                            maxWidth: 560,
-                            }}
+                            flex: 1,
+                            display: 'flex',
+                            justifyContent: 'center',
+                            maxWidth: 600,
+                            mx: 'auto',
+                        }}
+
                     >
                         <Search>
                             <SearchIconWrapper>
@@ -166,6 +175,7 @@ export default function Hotbar() {
                             />
                         </Search>
                     </Box>
+
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <IconButton color="inherit" sx={{ p: 0 }} href="/profile">
                             <Avatar alt="Profile" src="/placeholder.png" sx={{ width: 40, height: 40 }}>

@@ -3,7 +3,14 @@ import { useRouter } from "next/router";
 import { searchService } from "@/services/searchService";
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
-import { Grid, Box, CircularProgress } from "@mui/material";
+import {
+    Grid,
+    Box,
+    CircularProgress,
+    Typography,
+    Button
+} from "@mui/material";
+import * as React from "react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -43,11 +50,24 @@ export default function SearchResults() {
     const router = useRouter();
     const [books, setBooks] = useState<Book[]>([]);
     const [loading, setLoading] = useState(true);
+    const [displayUsername, setDisplayUsername] = useState<string>("");
 
     useEffect(() => {
+        // Wait for router to be ready
+        if (!router.isReady) return;
+
         const fetchResults = async () => {
-            const username = localStorage.getItem("username");
-            if (!username) return;
+            // Check query parameter first than use localStorage
+            const queryUsername = router.query.username as string | undefined;
+            const localUsername = localStorage.getItem("username");
+            const username = queryUsername || localUsername;
+
+            if (!username) {
+                setLoading(false);
+                return;
+            }
+
+            setDisplayUsername(username);
 
             try {
                 const response = await getReadList(username);
@@ -60,7 +80,7 @@ export default function SearchResults() {
         };
 
         fetchResults();
-    }, []);
+    }, [router.isReady, router.query.username]);
 
 
     return (
@@ -70,25 +90,37 @@ export default function SearchResults() {
                 <LoadingSpinner />
             ) : (
                 <Box sx={{ px: 3, py: 2 }}>
-                    <Grid container spacing={2}>
-                        {books.map((b) => (
-                            <Grid key={b.bookId}>
-                                <BookCard
-                                    title={b.title}
-                                    author={Array.isArray(b.author) ? b.author : b.author}
-                                    coverurl={b.url ?? undefined}
-
-                                    // onClick={() => {
-                                    //     sessionStorage.setItem("selectedBook", JSON.stringify(b));
-                                    //     router.push(`/book/${b.bookId}`);
-                                    // }}
-                                />
-                            </Grid>
-                        ))}
-                    </Grid>
+                    {displayUsername && (
+                        <Typography variant="h4" sx={{ mb: 3, textAlign: "center" }}>
+                            {router.query.username ? `${displayUsername}'s Reading List` : "My Reading List"}
+                        </Typography>
+                    )}
+                    <Button variant="outlined" onClick={() => router.back()}>Back</Button>
+                    {books.length === 0 ? (
+                        <Box sx={{ textAlign: "center", mt: 4 }}>
+                            <Typography variant="body1" color="text.secondary">
+                                No books in this reading list yet.
+                            </Typography>
+                        </Box>
+                    ) : (
+                        <Grid container spacing={2}>
+                            {books.map((b) => (
+                                <Grid key={b.bookId}>
+                                    <BookCard
+                                        title={b.title}
+                                        author={Array.isArray(b.author) ? b.author : b.author}
+                                        coverurl={b.url ?? undefined}
+                                        onClick={() => {
+                                            sessionStorage.setItem("selectedBook", JSON.stringify(b));
+                                            router.push(`/book/${b.bookId}`);
+                                        }}
+                                    />
+                                </Grid>
+                            ))}
+                        </Grid>
+                    )}
                 </Box>
             )}
         </>
-
     );
 }

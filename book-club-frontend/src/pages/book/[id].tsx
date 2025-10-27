@@ -14,8 +14,28 @@ import {
     Typography,
     Alert,
     Snackbar,
+    Menu,
+    MenuItem,
+    ListItemText,
 } from "@mui/material";
 import Hotbar from "@/components/hotbar";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
+interface GroupLog {
+    id: number;
+    username: string;
+    groupId: number;
+}
+
+interface BookClub {
+    id: number;
+    name: string;
+    ownerName?: string;
+    description: string;
+    location: string;
+    meetingSchedule: string;
+}
 
 const addBookToReadingList = async (bookData: any) => {
     try {
@@ -46,7 +66,8 @@ export default function BookPage() {
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState<string | null>(null);
     const [book, setBook] = React.useState<any | null>(null);
-    const [group, setGroup] = React.useState<any | null>(null);
+    const [clubs, setClubs] = React.useState<BookClub[]>([]);
+    const [loadingClubs, setLoadingClubs] = React.useState(false);
 
     const [snackbar, setSnackbar] = React.useState({
         open: false,
@@ -54,6 +75,11 @@ export default function BookPage() {
         severity: "success" as "success" | "error"
     });
     const [addingToList, setAddingToList] = React.useState(false);
+    const [addingToGroup, setAddingToGroup] = React.useState(false);
+
+    // Menu state
+    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const menuOpen = Boolean(anchorEl);
 
     React.useEffect(() => {
         if (!id) return;
@@ -74,8 +100,62 @@ export default function BookPage() {
         }
     }, [id]);
 
+    // Fetch user's clubs
+    const fetchUserClubs = async () => {
+        const username = typeof window !== "undefined"
+            ? localStorage.getItem("username")
+            : null;
+
+        if (!username) return;
+
+        setLoadingClubs(true);
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/groupLog/user/${username}`);
+
+            if (!res.ok) {
+                console.error(`Failed to fetch group logs: ${res.status} ${res.statusText}`);
+                setLoadingClubs(false);
+                return;
+            }
+
+            const text = await res.text();
+            if (!text.trim()) {
+                console.log("No group logs found for user");
+                setClubs([]);
+                setLoadingClubs(false);
+                return;
+            }
+
+            const groupLogs: GroupLog[] = JSON.parse(text);
+
+            const clubFetches = groupLogs.map(async (log) => {
+                try {
+                    const clubRes = await fetch(`${API_BASE_URL}/api/bookClubs/${log.groupId}`);
+                    if (!clubRes.ok) {
+                        console.error(`Failed to fetch club ${log.groupId}`);
+                        return null;
+                    }
+                    const clubText = await clubRes.text();
+                    if (!clubText.trim()) {
+                        return null;
+                    }
+                    return JSON.parse(clubText);
+                } catch (err) {
+                    console.error(`Error parsing club ${log.groupId}:`, err);
+                    return null;
+                }
+            });
+
+            const clubData = await Promise.all(clubFetches);
+            const validClubs = clubData.filter(club => club !== null);
+            setClubs(validClubs);
+        } catch (err) {
+            console.error("Error loading user's clubs", err);
+        }
+        setLoadingClubs(false);
+    };
+
     const handleAddToReadingList = async () => {
-        // Get username from localStorage
         const username = typeof window !== "undefined"
             ? localStorage.getItem("username")
             : null;
@@ -128,16 +208,58 @@ export default function BookPage() {
         }
     };
 
-    const handleAddToReadingGroup = () => {
-        const username = typeof window !== "undefined"
-            ? localStorage.getItem("username")
-            : null;
-        const groupData = {
-            username: username,
-            group_id: group.group_id,
+    const handleOpenGroupMenu = async (event: React.MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
+        if (clubs.length === 0) {
+            await fetchUserClubs();
+        }
+    };
+
+    const handleCloseGroupMenu = () => {
+        setAnchorEl(null);
+    };
+
+    const handleAddToGroup = async (groupName: string) => {
+        handleCloseGroupMenu();
+
+        if (!book) {
+            setSnackbar({
+                open: true,
+                message: "Book data not available",
+                severity: "error"
+            });
+            return;
         }
 
+        setAddingToGroup(true);
 
+        const bookData = {
+            username: groupName, // Using group name as username
+            title: book.title,
+            author: book.author,
+            bookId: book.bookId,
+            url: book.coverid,
+            description: book.description,
+            genre: book.genre
+        };
+
+        const result = await addBookToReadingList(bookData);
+
+        setAddingToGroup(false);
+
+        if (result.success) {
+            setSnackbar({
+                open: true,
+                message: `Book added to ${groupName}'s reading list!`,
+                severity: "success"
+            });
+        } else {
+            setSnackbar({
+                open: true,
+                message: `Failed to add book to ${groupName}`,
+                severity: "error"
+            });
+        }
     };
 
     if (loading) {
@@ -229,11 +351,50 @@ export default function BookPage() {
                                 </Button>
                                 <Button
                                     variant="outlined"
-                                    onClick={handleAddToReadingGroup}
+                                    onClick={handleOpenGroupMenu}
+                                    disabled={addingToGroup}
                                 >
-                                    Add to Reading Group
+                                    {addingToGroup ? "Adding..." : "Add to Reading Group"}
                                 </Button>
                             </Stack>
+
+                            {/* Group selection menu */}
+                            <Menu
+                                anchorEl={anchorEl}
+                                open={menuOpen}
+                                onClose={handleCloseGroupMenu}
+                                anchorOrigin={{
+                                    vertical: 'bottom',
+                                    horizontal: 'left',
+                                }}
+                                transformOrigin={{
+                                    vertical: 'top',
+                                    horizontal: 'left',
+                                }}
+                            >
+                                {loadingClubs ? (
+                                    <MenuItem disabled>
+                                        <CircularProgress size={20} sx={{ mr: 2 }} />
+                                        Loading groups...
+                                    </MenuItem>
+                                ) : clubs.length === 0 ? (
+                                    <MenuItem disabled>
+                                        <ListItemText primary="No groups available" />
+                                    </MenuItem>
+                                ) : (
+                                    clubs.map((club) => (
+                                        <MenuItem
+                                            key={club.id}
+                                            onClick={() => handleAddToGroup(club.name)}
+                                        >
+                                            <ListItemText
+                                                primary={club.name}
+                                                secondary={club.description}
+                                            />
+                                        </MenuItem>
+                                    ))
+                                )}
+                            </Menu>
 
                             {/* Description */}
                             <Card>
