@@ -102,7 +102,7 @@ export default function Club() {
                                 </Link>
                                 <Link href="/search_club">
                                     <Button variant="text" color="info">
-                                        My Clubs
+                                        Invitations
                                     </Button>
                                 </Link>
                             </Stack>
