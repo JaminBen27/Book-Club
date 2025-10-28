@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI Pipeline (From Sample)
 
 on:
   push:
@@ -8,98 +8,47 @@ on:
 jobs:
   build-and-deploy:
     runs-on: self-hosted
-
-    env:
-      JAVA_VERSION: '24'
-      PROJECT_PATH: ./book-club-api
-      FRONTEND_PATH: ./book-club-frontend
-      NODE_VERSION: '20'
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v3
 
-      # -----------------------------
-      # Java backend setup
-      # -----------------------------
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
-      - name: Run Gradle tests
-        working-directory: ${{ env.PROJECT_PATH }}
+      - name: Cleanup
+        # This step builds cleans up any old containers, images, and build layers to
+        # avoid running out of storage space on the actions runner. We filter by >24hr
+        # old to still allow multiple builds in the same day to be a bit faster using
+        # the build cache.
+        #
+        # It is important you prune your Docker repository regularly. This is because
+        # all containers, images, and layers used in the build stages are saved by
+        # Docker; this can quickly consume a lot of memory after a few builds. Using
+        # `docker <type> prune -af` here will free up some space, but you can consider
+        # running `docker system prune -af` on your GCP instance more regularly to
+        # free up additional cached objects if you are running out of storage space.
+        #
+        # You will need to point this command to the correct Docker Compose file.
         run: |
-          if [ -f ./gradlew ]; then chmod +x ./gradlew; fi
-          ./gradlew test --no-daemon --stacktrace
+          docker system prune -a -f --filter "until=24h"
 
-      - name: Upload JUnit test results (artifact)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: junit-test-results
-          path: ${{ env.PROJECT_PATH }}/build/test-results/test/*.xml
-
-      # -----------------------------
-      # Frontend setup + cache
-      # -----------------------------
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
-
-      - name: Get pnpm store directory
-        shell: bash
+      - name: Build
+        # This step builds both the frontend and backend docker images using
+        # Docker Compose. To change how the images are built or their actual
+        # buildscripts, modify the corresponding files in the docker/ directory.
+        #
+        # You will need to point this command to the correct Docker Compose file.
         run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+          docker compose -f docker/production.docker-compose.yml build
 
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Cache Next.js build
-        uses: actions/cache@v4
-        with:
-          path: |
-            ${{ env.FRONTEND_PATH }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-
-            ${{ runner.os }}-nextjs-
-
-      - name: Install frontend dependencies
-        working-directory: ${{ env.FRONTEND_PATH }}
-        run: pnpm install --frozen-lockfile
-
-      - name: Build frontend
-        working-directory: ${{ env.FRONTEND_PATH }}
-        env:
-          NEXT_TELEMETRY_DISABLED: 1
-        run: pnpm run build
-      # -----------------------------
-      # Docker compose build & deploy
-      # -----------------------------
-      - name: Build & Start Docker Compose
-        if: success()
+      - name: Deploy
+        # This script simply runs the images that were built in the previous step.
+        # This uses the same Docker Compose file in the previous step.
+        #
+        # If the frontend and backend are already running on the VM, we first
+        # need to stop them to free the port and delete them to free the
+        # container name before trying to start the new versions.
+        #
+        # This command assumes that the docker compose is also set up to properly
+        # manage a MYSQL server.
+        #
+        # You will need to point these commands to the correct Docker Compose file.
         run: |
-          docker compose -f docker/ci.docker-compose.yml up -d --build
+          docker compose -f docker/production.docker-compose.yml down
+          docker compose -f docker/production.docker-compose.yml up -d --build
