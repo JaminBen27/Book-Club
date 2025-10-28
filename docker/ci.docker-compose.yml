@@ -15,8 +15,7 @@ services:
     ports:
       - '3000:3000'
     depends_on:
-      api:
-        condition: service_healthy
+      - api
 
   api:
     image: book-club-api
@@ -35,9 +34,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
-      db:
-        condition: service_healthy
-
+      - db
 
   db:
     image: mysql:8.4.2

@@ -1,4 +1,4 @@
-name: CI Pipeline (From Sample)
+name: CI Pipeline
 
 on:
   push:
