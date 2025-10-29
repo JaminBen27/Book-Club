@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(origins = {"http://35.239.174.10:3000/", "http://localhost:3000"}) // allow frontend
 @RequiredArgsConstructor
 public class AuthenticationController {
+    @GetMapping("/ping")
+    public String ping() {
+        return "pong";
+    }
     private final AuthenticationService service;
     @PostMapping("/register")
     public ResponseEntity<AuthenticationResponse> register(@RequestBody RegisterRequest request) {
