@@ -32,7 +32,7 @@ export default function CreateAccount() {
         }
 
         try {
-            const response = await fetch("http://35.239.174.10:8080/users/register", {
+            const response = await fetch(`${API_BASE_URL}/users/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, password }),
