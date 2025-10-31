@@ -3,6 +3,9 @@
 FROM gradle:9.0.0-jdk24 AS build
 WORKDIR /build
 
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
 # Copy dependency files first (these change less frequently)
 COPY build.gradle settings.gradle gradlew ./
 COPY gradle ./gradle
@@ -12,6 +15,9 @@ RUN ./gradlew dependencies --no-daemon || true
 
 # Now copy source code (changes more frequently)
 COPY src ./src
+
+# Run JUnit tests
+RUN ./gradlew test --no-daemon
 
 # Build with optimizations
 RUN ./gradlew build --no-daemon -p . \

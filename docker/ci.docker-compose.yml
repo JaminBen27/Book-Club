@@ -7,6 +7,8 @@ services:
       context: ../book-club-frontend
       dockerfile: ../docker/book-club-frontend.Dockerfile
       # Enable BuildKit cache for faster rebuilds
+      args:
+        NEXT_PUBLIC_API_URL: http://35.239.174.10:8080
       cache_from:
         - book-club-frontend:latest
     restart: always
