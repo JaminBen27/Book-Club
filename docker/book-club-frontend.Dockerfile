@@ -12,8 +12,8 @@ RUN npm install -g pnpm
 # Copy only dependency files first for better caching
 COPY package.json pnpm-lock.yaml* ./
 
-# Install dependencies with prefer-offline for faster installs
-RUN pnpm install
+# Install dependencies
+RUN pnpm install --frozen-lockfile
 
 # Copy the rest of the project
 COPY . .
