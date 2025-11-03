@@ -3,8 +3,10 @@ import React from "react";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
+'use client';
+
 export default function MapView() {
-    const pos = [40.7128, -74.006];
+    const pos: [number, number] = [40.7128, -74.006];
 
     return (
         <MapContainer
