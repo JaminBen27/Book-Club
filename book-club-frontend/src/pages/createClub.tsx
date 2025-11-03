@@ -26,6 +26,7 @@ export default function CreateClubPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
+  const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
   const [meetingSchedule, setMeetingSchedule] = useState("");
   const [error, setError] = useState<string>("");
 
@@ -66,6 +67,24 @@ export default function CreateClubPage() {
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred.");
     }
+  };
+
+  //Gets coordinates from address entered by user
+  const getCoordinates = async (address: string) => {
+    if (!address.trim()) return;
+    
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`
+    );
+
+    const data = await response.json();
+
+    if (data && data.length > 0) {
+      const { lat, lon } = data[0];
+      setCoordinates({ lat: parseFloat(lat), lon: parseFloat(lon) });
+    } 
+
+
   };
 
   return (
@@ -123,14 +142,6 @@ export default function CreateClubPage() {
             />
 
             <TextField
-              label="Location"
-              variant="outlined"
-              fullWidth
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              required
-            />   
-            <TextField
               label="Meeting Schedule"
               variant="outlined"
               fullWidth
@@ -145,21 +156,34 @@ export default function CreateClubPage() {
           </Box>
           
           <Box sx={{ 
-            flex: 1,
-            width: 700,
-            height: 300,
+            width: "50%",
+            height: 700,
             maxHeight: "80%",
-            maxWidth: "50%"
+            maxWidth: "80%",
+            paddingBottom:10
             }}
           >
-            <Map/>
+            <Box sx={{
+              width: "100%",
+              height: "100%",
+              paddingBottom:2
+            }}
+            >
+              <Map coords={coordinates}/>
+            </Box>
+
+            <Box>
+              <TextField
+                label="Location"
+                variant="outlined"
+                fullWidth
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                onBlur={() => getCoordinates(location)}
+                required
+              />  
+            </Box>
           </Box>
-
-
-
-
-
-
         </Box>
       </main>
   );
