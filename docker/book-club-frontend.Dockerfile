@@ -12,8 +12,8 @@ RUN npm install -g pnpm
 # Copy only dependency files first for better caching
 COPY package.json pnpm-lock.yaml* ./
 
-# Install dependencies with prefer-offline for faster installs
-RUN pnpm install --frozen-lockfile --prefer-offline
+# Install dependencies
+RUN pnpm install --frozen-lockfile
 
 # Copy the rest of the project
 COPY . .
@@ -35,9 +35,6 @@ COPY --from=build /build/package.json /build/pnpm-lock.yaml ./
 COPY --from=build /build/.next ./.next
 COPY --from=build /build/public ./public
 COPY --from=build /build/node_modules ./node_modules
-
-# Optional: Copy next.config.js if you have one
-COPY --from=build /build/next.config.* ./
 
 # Run the app
 ENTRYPOINT ["pnpm", "start"]

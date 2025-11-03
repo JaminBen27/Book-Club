@@ -18,6 +18,8 @@ import store from "@/utils/redux";
 
 import "@/styles/globals.css";
 
+import 'leaflet/dist/leaflet.css';
+
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <ReduxProvider store={store}>
