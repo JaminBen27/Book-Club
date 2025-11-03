@@ -27,7 +27,7 @@ FROM node:20-alpine
 WORKDIR /app
 
 # Install pnpm again (for runtime)
-# RUN npm install -g pnpm
+RUN npm install -g pnpm
 
 # Copy only necessary files for runtime
 # Don't copy everything - this was causing bloat!
