@@ -39,7 +39,7 @@ interface BookClub {
 
 const addBookToReadingList = async (bookData: any) => {
     try {
-        const response = await fetch('http://localhost:8080/book/addBook', {
+        const response = await fetch(`${API_BASE_URL}/book/addBook`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

@@ -7,59 +7,87 @@ import {
     Stack,
     TextField,
     Typography,
-    Box
+    Box,
+    Snackbar,
+    Alert
 } from "@mui/material";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
-// Helper function at the top of the file
 async function loginUser(username: string, password: string) {
-    const response = await fetch(`${API_BASE_URL}/users/authenticate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-    });
+    try {
+        const response = await fetch(`${API_BASE_URL}/users/authenticate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+        });
 
-    if (!response.ok) {
-        throw new Error(`Login failed: ${response.status}`);
+        if (!response.ok) {
+            // Try to get error message from response
+            let errorMessage = 'Invalid username or password';
+            try {
+                const errorData = await response.json();
+                errorMessage = errorData.message || errorMessage;
+            } catch (e) {
+                // If parsing JSON fails, use default message
+            }
+            return { success: false, error: errorMessage };
+        }
+
+        const data = await response.json();
+        return { success: true, data };
+    } catch (error) {
+        return { success: false, error: 'Network error. Please check your connection.' };
     }
-
-    return response.json();
 }
+
 export default function Login() {
     const router = useRouter();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [snackbarOpen, setSnackbarOpen] = useState(false);
+    const [snackbarMessage, setSnackbarMessage] = useState("");
+    const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">("error");
+
+    const showSnackbar = (message: string, severity: "success" | "error" = "error") => {
+        setSnackbarMessage(message);
+        setSnackbarSeverity(severity);
+        setSnackbarOpen(true);
+    };
+
+    const handleSnackbarClose = () => {
+        setSnackbarOpen(false);
+    };
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
 
-        try {
-            const data = await loginUser(username, password);
+        const result = await loginUser(username, password);
 
-            // Store the JWT token in localStorage
-            if (typeof window !== 'undefined') {
-                localStorage.setItem('token', data.token);
-                localStorage.setItem('username', username);
+        if (!result.success) {
+            showSnackbar(result.error || "Login failed. Please try again.", "error");
+            return;
+        }
 
-                alert(`Welcome ${username}`);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('token', result.data.token);
+            localStorage.setItem('username', username);
 
-                // Check if there's a redirect path saved
+            showSnackbar(`Welcome ${username}!`, "success");
+
+            // Small delay to show success message before redirect
+            setTimeout(() => {
                 const redirectPath = localStorage.getItem('redirectAfterLogin');
 
                 if (redirectPath) {
                     localStorage.removeItem('redirectAfterLogin');
-                    await router.push(redirectPath);
+                    router.push(redirectPath);
                 } else {
                     router.push("/home");
                 }
-            }
-        }
-        catch (error) {
-            console.error("Error during login:", error);
-            alert("An error occurred. Please try again later.");
+            }, 1000);
         }
     }
 
@@ -84,7 +112,7 @@ export default function Login() {
 
                                 <TextField
                                     label="username"
-                                    type="username"
+                                    type="text"
                                     name="username"
                                     required
                                     fullWidth
@@ -119,6 +147,21 @@ export default function Login() {
                         </CardContent>
                     </Card>
                 </Stack>
+
+                <Snackbar
+                    open={snackbarOpen}
+                    autoHideDuration={6000}
+                    onClose={handleSnackbarClose}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                >
+                    <Alert
+                        onClose={handleSnackbarClose}
+                        severity={snackbarSeverity}
+                        sx={{ width: '100%' }}
+                    >
+                        {snackbarMessage}
+                    </Alert>
+                </Snackbar>
             </main>
         </>
     );

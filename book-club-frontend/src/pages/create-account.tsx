@@ -8,26 +8,175 @@ import {
     Stack,
     TextField,
     Typography,
-    Box
+    Box,
+    Alert,
+    Snackbar
 } from "@mui/material";
 import Link from "next/link";
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CancelIcon from '@mui/icons-material/Cancel';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
+// Validation functions
+function validateUsername(username: string): string[] {
+    const errors: string[] = [];
+
+    if (!username || username.trim().length === 0) {
+        errors.push("Username cannot be empty");
+    } else {
+        if (username.length < 3) {
+            errors.push("Username must be at least 3 characters");
+        }
+        if (username.length > 20) {
+            errors.push("Username must be 20 characters or less");
+        }
+        if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+            errors.push("Username can only contain letters, numbers, and underscores");
+        }
+    }
+
+    return errors;
+}
+
+function validatePassword(password: string): string[] {
+    const errors: string[] = [];
+
+    if (!password) {
+        errors.push("Password cannot be empty");
+    } else {
+        if (password.length < 8) {
+            errors.push("Password must be at least 8 characters");
+        }
+        if (!/[A-Z]/.test(password)) {
+            errors.push("Password must contain at least one uppercase letter");
+        }
+        if (!/[a-z]/.test(password)) {
+            errors.push("Password must contain at least one lowercase letter");
+        }
+        if (!/[0-9]/.test(password)) {
+            errors.push("Password must contain at least one number");
+        }
+    }
+
+    return errors;
+}
+
+// Password requirements checker
+interface PasswordRequirement {
+    label: string;
+    test: (password: string) => boolean;
+}
+
+const passwordRequirements: PasswordRequirement[] = [
+    { label: "At least 8 characters", test: (pwd) => pwd.length >= 8 },
+    { label: "One uppercase letter", test: (pwd) => /[A-Z]/.test(pwd) },
+    { label: "One lowercase letter", test: (pwd) => /[a-z]/.test(pwd) },
+    { label: "One number", test: (pwd) => /[0-9]/.test(pwd) },
+];
+
 export default function CreateAccount() {
-    console.log(API_BASE_URL);
-    console.log("Public API:");
-    console.log(process.env.NEXT_PUBLIC_API_URL);
     const router = useRouter();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [usernameErrors, setUsernameErrors] = useState<string[]>([]);
+    const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
+    const [confirmPasswordError, setConfirmPasswordError] = useState("");
+    const [serverError, setServerError] = useState("");
+    const [touched, setTouched] = useState({
+        username: false,
+        password: false,
+        confirmPassword: false
+    });
+    const [snackbarOpen, setSnackbarOpen] = useState(false);
+    const [snackbarMessage, setSnackbarMessage] = useState("");
+
+    const showSnackbar = (message: string) => {
+        setSnackbarMessage(message);
+        setSnackbarOpen(true);
+    };
+
+    const handleSnackbarClose = () => {
+        setSnackbarOpen(false);
+    };
+
+    const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setUsername(value);
+        if (touched.username) {
+            setUsernameErrors(validateUsername(value));
+        }
+    };
+
+    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setPassword(value);
+        if (touched.password) {
+            setPasswordErrors(validatePassword(value));
+        }
+        // Check if confirm password matches
+        if (touched.confirmPassword && confirmPassword) {
+            setConfirmPasswordError(value !== confirmPassword ? "Passwords do not match" : "");
+        }
+    };
+
+    const handleConfirmPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setConfirmPassword(value);
+        if (touched.confirmPassword) {
+            setConfirmPasswordError(value !== password ? "Passwords do not match" : "");
+        }
+    };
+
+    const handleUsernameBlur = () => {
+        setTouched(prev => ({ ...prev, username: true }));
+        const errors = validateUsername(username);
+        setUsernameErrors(errors);
+        if (errors.length > 0) {
+            showSnackbar(errors.join(". "));
+        }
+    };
+
+    const handlePasswordBlur = () => {
+        setTouched(prev => ({ ...prev, password: true }));
+        const errors = validatePassword(password);
+        setPasswordErrors(errors);
+        if (errors.length > 0) {
+            showSnackbar(errors.join(". "));
+        }
+    };
+
+    const handleConfirmPasswordBlur = () => {
+        setTouched(prev => ({ ...prev, confirmPassword: true }));
+        const error = confirmPassword !== password ? "Passwords do not match" : "";
+        setConfirmPasswordError(error);
+        if (error) {
+            showSnackbar(error);
+        }
+    };
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
+        setServerError("");
 
-        // Validate passwords match
-        if (password !== confirmPassword) {
-            alert("Passwords do not match!");
+        // Mark all fields as touched
+        setTouched({ username: true, password: true, confirmPassword: true });
+
+        // Validate all fields
+        const usernameErrs = validateUsername(username);
+        const passwordErrs = validatePassword(password);
+        const confirmError = password !== confirmPassword ? "Passwords do not match" : "";
+
+        setUsernameErrors(usernameErrs);
+        setPasswordErrors(passwordErrs);
+        setConfirmPasswordError(confirmError);
+
+        // If there are validation errors, don't submit
+        if (usernameErrs.length > 0 || passwordErrs.length > 0 || confirmError) {
+            const allErrors = [...usernameErrs, ...passwordErrs];
+            if (confirmError) allErrors.push(confirmError);
+            showSnackbar(allErrors.join(". "));
             return;
         }
 
@@ -38,20 +187,27 @@ export default function CreateAccount() {
                 body: JSON.stringify({ username, password }),
             });
 
+            if (response.status === 500) {
+                showSnackbar("Invalid username");
+                return;
+            }
+
             if (!response.ok) {
-                alert(`Registration failed: ${response.status}`);
+                const errorData = await response.json().catch(() => ({ message: 'Registration failed' }));
+                showSnackbar(errorData.message || `Registration failed (${response.status})`);
                 return;
             }
 
             const data = await response.json();
             alert(`Account created for ${data.username || username}`);
             router.push("/login");
-        }
-        catch (error) {
+        } catch (error) {
             console.error("Error during registration:", error);
-            alert("An error occurred. Please try again later.");
+            showSnackbar("An error occurred. Please try again later.");
         }
-    }
+    };
+
+
 
     return (
         <>
@@ -72,35 +228,125 @@ export default function CreateAccount() {
                                     Create Account
                                 </Typography>
 
-                                <TextField
-                                    label="Username"
-                                    type="username"
-                                    name="username"
-                                    required
-                                    fullWidth
-                                    value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
-                                />
+                                {serverError && (
+                                    <Alert severity="error" sx={{ width: '100%' }}>
+                                        {serverError}
+                                    </Alert>
+                                )}
 
-                                <TextField
-                                    label="Password"
-                                    type="password"
-                                    name="password"
-                                    required
+                                <Box sx={{ width: '100%' }}>
+                                    <TextField
+                                        label="Username"
+                                        type="text"
+                                        name="username"
+                                        required
+                                        fullWidth
+                                        value={username}
+                                        onChange={handleUsernameChange}
+                                        onBlur={handleUsernameBlur}
+                                        error={touched.username && usernameErrors.length > 0}
+                                    />
+                                    {touched.username && usernameErrors.length > 0 && (
+                                        <Box sx={{ mt: 1 }}>
+                                            {usernameErrors.map((error, index) => (
+                                                <Typography key={index} variant="caption" color="error" display="block">
+                                                    • {error}
+                                                </Typography>
+                                            ))}
+                                        </Box>
+                                    )}
+                                </Box>
+
+                                <Box sx={{ width: '100%' }}>
+                                    <TextField
+                                        label="Password"
+                                        type="password"
+                                        name="password"
+                                        required
+                                        fullWidth
+                                        value={password}
+                                        onChange={handlePasswordChange}
+                                        onBlur={handlePasswordBlur}
+                                        error={touched.password && passwordErrors.length > 0}
+                                    />
+
+                                    {/* Dynamic Password Requirements Box */}
+                                    {password.length > 0 && (
+                                        <Box
+                                            sx={{
+                                                mt: 2,
+                                                border: '1px solid',
+                                                borderRadius: 1,
+                                            }}
+                                        >
+                                            <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                                                Password Requirements:
+                                            </Typography>
+                                            {passwordRequirements.map((requirement, index) => {
+                                                const isMet = requirement.test(password);
+                                                return (
+                                                    <Box
+                                                        key={index}
+                                                        sx={{
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: 1,
+                                                            mb: 0.5
+                                                        }}
+                                                    >
+                                                        {isMet ? (
+                                                            <CheckCircleIcon sx={{ fontSize: 18, color: 'success.main' }} />
+                                                        ) : (
+                                                            <CancelIcon sx={{ fontSize: 18, color: 'error.main' }} />
+                                                        )}
+                                                        <Typography
+                                                            variant="caption"
+                                                            sx={{
+                                                                color: isMet ? 'success.main' : 'error.main',
+                                                                textDecoration: isMet ? 'line-through' : 'none'
+                                                            }}
+                                                        >
+                                                            {requirement.label}
+                                                        </Typography>
+                                                    </Box>
+                                                );
+                                            })}
+                                        </Box>
+                                    )}
+                                </Box>
+
+                                <Box sx={{ width: '100%' }}>
+                                    <TextField
+                                        label="Confirm Password"
+                                        type="password"
+                                        name="confirmPassword"
+                                        required
+                                        fullWidth
+                                        value={confirmPassword}
+                                        onChange={handleConfirmPasswordChange}
+                                        onBlur={handleConfirmPasswordBlur}
+                                        error={touched.confirmPassword && !!confirmPasswordError}
+                                    />
+                                    {touched.confirmPassword && confirmPasswordError && (
+                                        <Box sx={{ mt: 1 }}>
+                                            <Typography variant="caption" color="error" display="block">
+                                                • {confirmPasswordError}
+                                            </Typography>
+                                        </Box>
+                                    )}
+                                </Box>
+
+                                <Button
+                                    type="submit"
+                                    variant="contained"
+                                    color="primary"
                                     fullWidth
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                />
-                                <TextField
-                                    label="Confirm Password"
-                                    type="password"
-                                    name="confirmPassword"
-                                    required
-                                    fullWidth
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                />
-                                <Button type="submit" variant="contained" color="primary" fullWidth>
+                                    disabled={
+                                        usernameErrors.length > 0 ||
+                                        passwordErrors.length > 0 ||
+                                        !!confirmPasswordError
+                                    }
+                                >
                                     Create New Account
                                 </Button>
 
@@ -118,6 +364,17 @@ export default function CreateAccount() {
                         </CardContent>
                     </Card>
                 </Stack>
+
+                <Snackbar
+                    open={snackbarOpen}
+                    autoHideDuration={6000}
+                    onClose={handleSnackbarClose}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                >
+                    <Alert onClose={handleSnackbarClose} severity="error" sx={{ width: '100%' }}>
+                        {snackbarMessage}
+                    </Alert>
+                </Snackbar>
             </main>
         </>
     );

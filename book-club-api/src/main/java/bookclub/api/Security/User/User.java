@@ -24,6 +24,7 @@ public class User implements UserDetails {
     private long id;
     private String firstname;
     private String lastname;
+    @Column(unique = true, nullable = false)
     private String username;
     private String password;
 
