@@ -118,7 +118,7 @@ export default function Club() {
 
         const fetchUserClubs = async () => {
             try {
-                const res = await fetch(`http://localhost:8080/api/groupLog/user/${username}`);
+                const res = await fetch(`${API_BASE_URL}/api/groupLog/user/${username}`);
 
                 // Check if response is ok and has content
                 if (!res.ok) {
@@ -138,7 +138,7 @@ export default function Club() {
 
                 const clubFetches = groupLogs.map(async (log) => {
                     try {
-                        const clubRes = await fetch(`http://localhost:8080/api/bookClubs/${log.groupId}`);
+                        const clubRes = await fetch(`${API_BASE_URL}/api/bookClubs/${log.groupId}`);
                         if (!clubRes.ok) {
                             console.error(`Failed to fetch club ${log.groupId}: ${clubRes.status} ${clubRes.statusText}`);
                             return null;

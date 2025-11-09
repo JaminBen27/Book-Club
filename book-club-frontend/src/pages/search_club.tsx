@@ -57,7 +57,6 @@ const SearchClubPage = () => {
 
     const handleSearch = async () => {
         try {
-            console.log("Searching with filters:", { query, ...filters });
             const response = await clubSearchService({
                 query,
                 ...filters
@@ -65,7 +64,6 @@ const SearchClubPage = () => {
 
             if (response.status === 200) {
                 setClubs(response.data);
-                console.log("Search results:", response.data);
             } else {
                 console.error("Search failed with status:", response.status);
                 alert(`Search failed with status ${response.status}. Please try again.`);

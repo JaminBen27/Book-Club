@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import Hotbar from "@/components/hotbar";
+import { sendMessage, getMessagesForClub, Message as ApiMessage } from "@/services/messagingService";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -60,16 +61,13 @@ export default function ViewClubPage() {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const chatContainerRef = useRef<HTMLDivElement>(null);
 
-    // Scroll to bottom when messages change
-    useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [messages]);
-
-    // Load username
+    // Load current user's username
     useEffect(() => {
         if (typeof window !== "undefined") {
             const username = localStorage.getItem("username");
-            setCurrentUsername(username);
+            // Handle empty string as null
+            const processedUsername = username && username.trim() ? username : null;
+            setCurrentUsername(processedUsername);
         }
     }, []);
 
@@ -123,21 +121,21 @@ export default function ViewClubPage() {
         fetchMembers();
     }, [clubId]);
 
-    // Fetch messages (placeholder - you'll need to implement this API endpoint)
+    // Fetch messages
     useEffect(() => {
         if (!clubId) return;
 
         const fetchMessages = async () => {
             try {
-                // TODO: Replace with actual messages API endpoint when available
-                // const res = await fetch(`${API_BASE_URL}/api/messages/club/${clubId}`);
-                // if (res.ok) {
-                //     const data = await res.json();
-                //     setMessages(data);
-                // }
-                
-                // For now, use empty array
-                setMessages([]);
+                const apiMessages = await getMessagesForClub(clubId);
+                // Convert API messages to the format expected by the UI
+                const formattedMessages: Message[] = apiMessages.map((msg: ApiMessage) => ({
+                    id: msg.id,
+                    username: msg.senderUsername,
+                    message: msg.content,
+                    timestamp: msg.createdAt,
+                }));
+                setMessages(formattedMessages);
             } catch (err) {
                 console.error("Error fetching messages:", err);
             }
@@ -158,28 +156,23 @@ export default function ViewClubPage() {
         setNewMessage("");
 
         try {
-            // TODO: Replace with actual messages API endpoint when available
-            // const res = await fetch(`${API_BASE_URL}/api/messages/send`, {
-            //     method: "POST",
-            //     headers: { "Content-Type": "application/json" },
-            //     body: JSON.stringify({
-            //         clubId,
-            //         username: currentUsername,
-            //         message: messageToSend,
-            //     }),
-            // });
+            const apiMessage = await sendMessage({
+                clubId,
+                senderUsername: currentUsername,
+                content: messageToSend,
+            });
 
-            // For now, add message locally
-            const tempMessage: Message = {
-                id: Date.now(),
-                username: currentUsername,
-                message: messageToSend,
-                timestamp: new Date().toISOString(),
+            // Convert API message to UI format and add to messages
+            const formattedMessage: Message = {
+                id: apiMessage.id,
+                username: apiMessage.senderUsername,
+                message: apiMessage.content,
+                timestamp: apiMessage.createdAt,
             };
-            setMessages((prev) => [...prev, tempMessage]);
+            setMessages((prev) => [...prev, formattedMessage]);
         } catch (err) {
-            console.error("Error sending message:", err);
-            alert("Failed to send message. Please try again.");
+            const errorMessage = err instanceof Error ? err.message : "Failed to send message. Please try again.";
+            alert(errorMessage);
             setNewMessage(messageToSend); // Restore message on error
         } finally {
             setSending(false);
@@ -191,34 +184,9 @@ export default function ViewClubPage() {
             e.preventDefault();
             handleSendMessage();
         }
-    };
+    }; 
 
-    if (loading) {
-        return (
-            <>
-                <Head><title>Loading Club...</title></Head>
-                <Hotbar />
-                <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "50vh" }}>
-                    <CircularProgress />
-                </Box>
-            </>
-        );
-    }
-
-    if (error || !club) {
-        return (
-            <>
-                <Head><title>Club Not Found</title></Head>
-                <Hotbar />
-                <Box sx={{ p: 4 }}>
-                    <Alert severity="error">{error || "Club not found"}</Alert>
-                    <Button sx={{ mt: 2 }} onClick={() => router.push("/clubs")}>
-                        Back to Clubs
-                    </Button>
-                </Box>
-            </>
-        );
-    }
+    if (!club) return null;
 
     return (
         <>
@@ -296,20 +264,21 @@ export default function ViewClubPage() {
                     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" }, gap: 3 }}>
                         {/* Chat Section */}
                         <Box>
-                            <Card elevation={4} sx={{ height: "600px", display: "flex", flexDirection: "column" }}>
-                                <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column", p: 0 }}>
+                            <Card elevation={4} sx={{ height: "600px", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+                                <CardContent sx={{ flex: 1, display: "flex", flexDirection: "column", p: 0, minHeight: 0, overflow: "hidden" }}>
                                     <Box sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
                                         <Typography variant="h6">Group Chat</Typography>
                                     </Box>
                                     <Box
                                         ref={chatContainerRef}
                                         sx={{
-                                            flex: 1,
+                                            flex: "1 1 auto",
                                             overflowY: "auto",
                                             p: 2,
                                             display: "flex",
                                             flexDirection: "column",
                                             gap: 1,
+                                            minHeight: 0, // Important for flex scrolling
                                         }}
                                     >
                                         {messages.length === 0 ? (
@@ -329,14 +298,14 @@ export default function ViewClubPage() {
                                                 >
                                                     {msg.username !== currentUsername && (
                                                         <Avatar sx={{ width: 32, height: 32 }}>
-                                                            {msg.username.charAt(0).toUpperCase()}
+                                                            {msg.username.charAt(0)}
                                                         </Avatar>
                                                     )}
                                                     <Paper
                                                         elevation={1}
                                                         sx={{
                                                             p: 1.5,
-                                                            bgcolor: msg.username === currentUsername ? "primary.main" : "grey.800",
+                                                            bgcolor: msg.username === currentUsername ? "primary.main" : "grey",
                                                             color: msg.username === currentUsername ? "primary.contrastText" : "text.primary",
                                                         }}
                                                     >
@@ -360,21 +329,40 @@ export default function ViewClubPage() {
                                         )}
                                         <div ref={messagesEndRef} />
                                     </Box>
-                                    <Box sx={{ p: 2, borderTop: 1, borderColor: "divider" }}>
+                                    <Box sx={{ 
+                                        p: 2, 
+                                        borderTop: 1, 
+                                        borderColor: "divider",
+                                        flexShrink: 0, // Prevent this box from shrinking
+                                        backgroundColor: "background.paper",
+                                        position: "relative", // Ensure it's positioned
+                                        zIndex: 1 // Ensure it's above other content
+                                    }}>
+                                        {!currentUsername && (
+                                            <Alert severity="warning" sx={{ mb: 1 }}>
+                                                You must be logged in to send messages. Please refresh the page or log in again.
+                                            </Alert>
+                                        )}
                                         <Stack direction="row" spacing={1}>
                                             <TextField
                                                 fullWidth
                                                 size="small"
-                                                placeholder="Type a message..."
+                                                placeholder={currentUsername ? "Type a message..." : "Please log in to send messages"}
                                                 value={newMessage}
                                                 onChange={(e) => setNewMessage(e.target.value)}
                                                 onKeyPress={handleKeyPress}
                                                 disabled={sending || !currentUsername}
+                                                sx={{
+                                                    "& .MuiInputBase-root": {
+                                                        backgroundColor: "background.paper"
+                                                    }
+                                                }}
                                             />
                                             <IconButton
                                                 color="primary"
                                                 onClick={handleSendMessage}
                                                 disabled={!newMessage.trim() || sending || !currentUsername}
+                                                title={!currentUsername ? "You must be logged in to send messages" : "Send message"}
                                             >
                                                 {sending ? <CircularProgress size={20} /> : <SendIcon />}
                                             </IconButton>
