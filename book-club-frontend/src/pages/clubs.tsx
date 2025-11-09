@@ -288,12 +288,13 @@ export default function Club() {
                                             <TableCell align="center">Location</TableCell>
                                             <TableCell align="center">Read List</TableCell>
                                             <TableCell align="center">Recommendation</TableCell>
+                                            <TableCell align="center">Details</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
                                         {clubs.length === 0 ? (
                                             <TableRow>
-                                                <TableCell colSpan={7} align="center">
+                                                <TableCell colSpan={8} align="center">
                                                     <Typography variant="body2" color="text.secondary">
                                                         No clubs available yet.
                                                     </Typography>
@@ -325,6 +326,17 @@ export default function Club() {
                                                             onClick={() => handleGetRecommendation(club.name)}
                                                         >
                                                             Get Rec
+                                                        </Button>
+                                                    </TableCell>
+                                                    <TableCell align="center">
+                                                        <Button
+                                                            variant="outlined"
+                                                            color="info"
+                                                            size="small"
+                                                            component={Link}
+                                                            href={`/club/${club.id}`}
+                                                        >
+                                                            View Details
                                                         </Button>
                                                     </TableCell>
                                                 </TableRow>
