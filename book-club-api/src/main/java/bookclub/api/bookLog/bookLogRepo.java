@@ -9,4 +9,5 @@ import java.util.Optional;
 @Repository
 public interface bookLogRepo extends JpaRepository<bookLog, Long> {
     List<bookLog> findByUsername(String username);
+    Optional<bookLog> findByUsernameAndBookId(String username, String bookId);
 }
