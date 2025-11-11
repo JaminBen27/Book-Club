@@ -312,7 +312,7 @@ export default function BookPage() {
                 message: `Book added to ${groupName}'s reading list!`,
                 severity: "success"
             });
-            
+
             addNotification(`Added “${book.title}” to ${groupName}'s reading list`, `/book/${book.bookId}`);
         } else {
             setSnackbar({
