@@ -79,6 +79,42 @@ const addBookToReadingList = async (bookData: BookData) => {
     }
 };
 
+type Notification = {
+    id: string;
+    text: string;
+    href?: string;
+    createdAt: string; // ISO timestamp
+    read: boolean;
+  };
+  
+function addNotification(text: string, href?: string) {
+    if (typeof window === "undefined") return;
+  
+    try {
+      const raw = localStorage.getItem("notifications");
+      const arr: Notification[] = raw ? JSON.parse(raw) : [];
+      const newItem: Notification = {
+        id: `${Date.now()}`,             // simple unique id
+        text,
+        href,                            // e.g., link back to the book/profile
+        createdAt: new Date().toISOString(),
+        read: false,
+      };
+      const next = [newItem, ...arr];    // newest first
+      localStorage.setItem("notifications", JSON.stringify(next));
+    } catch {
+      // If parsing fails, reset to just this one item
+      const fallback: Notification[] = [{
+        id: `${Date.now()}`,
+        text,
+        href,
+        createdAt: new Date().toISOString(),
+        read: false,
+      }];
+      localStorage.setItem("notifications", JSON.stringify(fallback));
+    }
+}
+
 export default function BookPage() {
     const router = useRouter();
     const id = router.query.id as string | undefined;
@@ -220,6 +256,8 @@ export default function BookPage() {
                 message: "Book added to reading list successfully!",
                 severity: "success"
             });
+
+            addNotification(`Added “${book.title}” to your reading list`, `/book/${book.bookId}`);
         } else {
             setSnackbar({
                 open: true,
@@ -274,6 +312,8 @@ export default function BookPage() {
                 message: `Book added to ${groupName}'s reading list!`,
                 severity: "success"
             });
+            
+            addNotification(`Added “${book.title}” to ${groupName}'s reading list`, `/book/${book.bookId}`);
         } else {
             setSnackbar({
                 open: true,
