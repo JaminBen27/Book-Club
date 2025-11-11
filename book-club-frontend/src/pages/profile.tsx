@@ -70,11 +70,15 @@ export default function Profile() {
     //const books = MOCK_BOOKS;
 
     const [username, setUsername] = useState<String | null>(null);
-    const [email, setEmail] = useState<String | null>(null);
+    const [firstName, setFirstName] = useState<String | null>(null);
+    const [lastName, setLastName] = useState<String | null>(null);
+    const [bio, setBio] = useState<string | null>(null);
 
     useEffect(() => {
         setUsername(localStorage.getItem("username"));
-        setEmail(localStorage.getItem("email"));
+        setFirstName(localStorage.getItem("firstName"));
+        setLastName(localStorage.getItem("lastName"));
+        setBio(localStorage.getItem("bio"));
     }, [])
 
     const router = useRouter();
@@ -120,10 +124,10 @@ export default function Profile() {
                             <Grid>
                                 <Stack spacing={0.5}>
                                     <Typography variant="h5" fontWeight={800}>
-                                        {username}
+                                        {firstName} {lastName}
                                     </Typography>
                                     <Typography variant="body1" color="secondary">
-                                        {email}
+                                        {username}
                                     </Typography>
                                 </Stack>
                             </Grid>
@@ -134,6 +138,23 @@ export default function Profile() {
                             </Grid>
                         </Grid>
                     </CardContent>
+                </Card>
+                <Card sx={{ mb: 3 }}>
+                    <CardContent>
+                        <Grid>
+                            <Stack spacing={0.5}>
+                                <Typography variant="h6" sx={{ minWidth: 120 }}>
+                                    Bio
+                                </Typography>
+                                {bio && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {bio}
+                                    </Typography>
+                                )}
+                            </Stack>
+                        </Grid>
+                    </CardContent>
+                    
                 </Card>
 
                 <Card sx={{ mb: 3 }}>
