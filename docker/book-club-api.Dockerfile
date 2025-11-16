@@ -17,9 +17,9 @@ COPY src ./src
 RUN ./gradlew test --no-daemon
 
 # Build with optimizations
-RUN ./gradlew build --no-daemon -p . \
+RUN ./gradlew build --no-daemon -p .\
     --parallel \
-    --build-cache \
+    --build-cache
 
 # Copy the build artifacts
 FROM eclipse-temurin:24-jdk-jammy
