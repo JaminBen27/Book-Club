@@ -1,6 +1,6 @@
 # book-club-api.Dockerfile - Optimized
 # Create a build of the project
-FROM gradle:9.0.0-jdk24 AS build
+FROM gradle:9.0.0-jdk21 AS build
 WORKDIR /build
 
 # Copy dependency files first (these change less frequently)
@@ -22,7 +22,7 @@ RUN ./gradlew build --no-daemon -p .\
     --build-cache
 
 # Copy the build artifacts
-FROM eclipse-temurin:24-jdk-jammy
+FROM eclipse-temurin:21-jdk-jammy
 WORKDIR /app
 
 # Copy only the JAR file
