@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+
 interface JoinGroupProps {
   username: string;
   groupId: number;
@@ -9,7 +11,7 @@ export default function JoinGroupButton({ username, groupId }: JoinGroupProps) {
   const [message, setMessage] = useState("");
   const joinGroup = async () => {
     try {
-      const res = await fetch("http://localhost:8080/api/groupLog/join", {
+      const res = await fetch(`${API_BASE_URL}/api/groupLog/join`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

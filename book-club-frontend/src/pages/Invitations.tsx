@@ -239,7 +239,7 @@ const InvitationsPage = () => {
                                 
                                 <TextField
                                     select
-                                    label="Select Club"
+                                    //label="Select Club"
                                     value={selectedClubId}
                                     onChange={(e) => setSelectedClubId(Number(e.target.value))}
                                     fullWidth

@@ -164,7 +164,7 @@ export default function Club() {
 
         const fetchUserClubs = async () => {
             try {
-                const res = await fetch(`http://localhost:8080/api/groupLog/user/${username}`);
+                const res = await fetch(`${API_BASE_URL}/api/groupLog/user/${username}`);
 
                 // Check if response is ok and has content
                 if (!res.ok) {
@@ -184,7 +184,7 @@ export default function Club() {
 
                 const clubFetches = groupLogs.map(async (log) => {
                     try {
-                        const clubRes = await fetch(`http://localhost:8080/api/bookClubs/${log.groupId}`);
+                        const clubRes = await fetch(`${API_BASE_URL}/api/bookClubs/${log.groupId}`);
                         if (!clubRes.ok) {
                             console.error(`Failed to fetch club ${log.groupId}: ${clubRes.status} ${clubRes.statusText}`);
                             return null;
@@ -380,12 +380,13 @@ export default function Club() {
                                             <TableCell align="center">Location</TableCell>
                                             <TableCell align="center">Read List</TableCell>
                                             <TableCell align="center">Recommendation</TableCell>
+                                            <TableCell align="center">Details</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
                                         {clubs.length === 0 ? (
                                             <TableRow>
-                                                <TableCell colSpan={7} align="center">
+                                                <TableCell colSpan={8} align="center">
                                                     <Typography variant="body2" color="text.secondary">
                                                         No clubs available yet.
                                                     </Typography>
@@ -417,6 +418,17 @@ export default function Club() {
                                                             onClick={() => handleGetRecommendation(club.name)}
                                                         >
                                                             Get Rec
+                                                        </Button>
+                                                    </TableCell>
+                                                    <TableCell align="center">
+                                                        <Button
+                                                            variant="outlined"
+                                                            color="info"
+                                                            size="small"
+                                                            component={Link}
+                                                            href={`/club/${club.id}`}
+                                                        >
+                                                            View Details
                                                         </Button>
                                                     </TableCell>
                                                 </TableRow>

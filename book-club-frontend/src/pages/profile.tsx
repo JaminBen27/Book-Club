@@ -24,7 +24,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 export async function getReadList(username: string | null) {
     if (!username) return { status: 400, data: [] };
 
-    const url = `http://localhost:8080/book/getBooks?username=${username}`;
+    const url = `${API_BASE_URL}/book/getBooks?username=${username}`;
     const response = await fetch(url, {
         method: "GET",
         headers: { "Content-Type": "application/json" },

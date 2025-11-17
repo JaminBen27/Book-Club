@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
+import Link from "next/link";
 import Hotbar from "@/components/hotbar";
 import { clubSearchService, ClubSearchFilters } from "@/services/clubSearchService";
 
@@ -56,7 +57,6 @@ const SearchClubPage = () => {
 
     const handleSearch = async () => {
         try {
-            console.log("Searching with filters:", { query, ...filters });
             const response = await clubSearchService({
                 query,
                 ...filters
@@ -64,7 +64,6 @@ const SearchClubPage = () => {
 
             if (response.status === 200) {
                 setClubs(response.data);
-                console.log("Search results:", response.data);
             } else {
                 console.error("Search failed with status:", response.status);
                 alert(`Search failed with status ${response.status}. Please try again.`);
@@ -169,6 +168,11 @@ const ClubCard = ({ club, onJoin }: { club: BookClub; onJoin: (clubId: number) =
         <p><strong>Owner:</strong> {club.ownerName}</p>
         <p><strong>Location:</strong> {club.location}</p>
         <p><strong>Meeting Schedule:</strong> {club.meetingSchedule}</p>
-        <button onClick={() => onJoin(club.id)}>Join</button>
+        <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
+            <button onClick={() => onJoin(club.id)} style={{ padding: "8px 16px", fontSize: "14px", backgroundColor: "blue", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>Join</button>
+            <Link href={`/club/${club.id}`} style={{ textDecoration: "none" }}>
+                <button style={{ padding: "8px 16px", fontSize: "14px", backgroundColor: "grey", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>View Details</button>
+            </Link>
+        </div>
     </div>
 );
