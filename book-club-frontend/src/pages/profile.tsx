@@ -21,25 +21,6 @@ import Link from "next/link";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
-const MOCK_USER = {
-    name: "Firstname Lastname",
-    email: "firstname.lastname@email.com",
-    url: "/placeholder.png"
-}
-
-const MOCK_GROUPS = [
-    { id: "g1", name: "Group 1" }
-]
-
-const MOCK_BOOKS = [
-    {
-        key: "11481354-M",
-        title: "Dune",
-        author: "Frank Herbert",
-        coverurl: "https://covers.openlibrary.org/b/id/11481354-M.jpg"
-    }
-]
-
 export async function getReadList(username: string | null) {
     if (!username) return { status: 400, data: [] };
 
@@ -56,25 +37,27 @@ export async function getReadList(username: string | null) {
 }
 
 interface Book {
-    key: string;
+    bookId: string;
     title: string;
     author: string;
+    description: string;
     url?: string | null;
+    genre: string;
 }
 
 const getID = (key: string) => key.trim().replace(/\/+$/, "").split("/").pop()!;
 
 export default function Profile() {
-    const user = MOCK_USER;
-    const groups = MOCK_GROUPS;
-    //const books = MOCK_BOOKS;
-
     const [username, setUsername] = useState<String | null>(null);
-    const [email, setEmail] = useState<String | null>(null);
+    const [firstName, setFirstName] = useState<String | null>(null);
+    const [lastName, setLastName] = useState<String | null>(null);
+    const [bio, setBio] = useState<string | null>(null);
 
     useEffect(() => {
         setUsername(localStorage.getItem("username"));
-        setEmail(localStorage.getItem("email"));
+        setFirstName(localStorage.getItem("firstName"));
+        setLastName(localStorage.getItem("lastName"));
+        setBio(localStorage.getItem("bio"));
     }, [])
 
     const router = useRouter();
@@ -112,18 +95,17 @@ export default function Profile() {
                         <Grid container spacing={3} alignItems="center">
                             <Grid>
                                 <Avatar
-                                    src={user.url}
-                                    alt={user.name}
+                                    src={"/placeholder.png"}
                                     sx={{ width: 96, height: 96 }}
                                 />
                             </Grid>
                             <Grid>
                                 <Stack spacing={0.5}>
                                     <Typography variant="h5" fontWeight={800}>
-                                        {username}
+                                        {firstName} {lastName}
                                     </Typography>
                                     <Typography variant="body1" color="secondary">
-                                        {email}
+                                        {username}
                                     </Typography>
                                 </Stack>
                             </Grid>
@@ -134,6 +116,23 @@ export default function Profile() {
                             </Grid>
                         </Grid>
                     </CardContent>
+                </Card>
+                <Card sx={{ mb: 3 }}>
+                    <CardContent>
+                        <Grid>
+                            <Stack spacing={0.5}>
+                                <Typography variant="h6" sx={{ minWidth: 120 }}>
+                                    Bio
+                                </Typography>
+                                {bio && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {bio}
+                                    </Typography>
+                                )}
+                            </Stack>
+                        </Grid>
+                    </CardContent>
+                    
                 </Card>
 
                 <Card sx={{ mb: 3 }}>
@@ -147,9 +146,10 @@ export default function Profile() {
                                 Clubs
                             </Typography>
                             <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-                                {groups.map((g) => (
+                                {/* {groups.map((g) => (
                                     <Chip key={g.id} label={g.name} variant="outlined" />
-                                ))}
+                                ))} */}
+                                No clubs.
                                 <Chip label="+ Join/Create" color="primary" variant="outlined" />
                             </Box>
                         </Stack>
@@ -164,14 +164,14 @@ export default function Profile() {
                 </Stack>
                 <Grid container spacing={2}>
                     {books.map((b) => (
-                        <Grid key={b.key}>
+                        <Grid key={b.bookId}>
                             <BookCard
                                 title={b.title}
                                 author={b.author}
                                 coverurl={b.url}
                                 onClick={() => {
-                                    //sessionStorage.setItem("selectedBook", JSON.stringify(b)); // This is caching I think???
-                                    router.push(`/book/${getID(b.key)}`);
+                                    sessionStorage.setItem("selectedBook", JSON.stringify(b));
+                                    router.push(`/book/${b.bookId}`);
                                 }}
                             />
                         </Grid>

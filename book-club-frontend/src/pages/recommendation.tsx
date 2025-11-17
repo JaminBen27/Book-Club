@@ -27,7 +27,9 @@ interface Book {
     genre: string[];
 }
 
-async function getRecommendation(books: any[]) {
+const RECOMMENDATIONS_STORAGE_KEY = 'bookRecommendations';
+
+async function getRecommendations(books: any[]): Promise<Book[]> {
     const requestBody = {
         books: books.map(b => ({
             author: typeof b.author === 'string' ? b.author.split(', ') : b.author,
@@ -42,25 +44,63 @@ async function getRecommendation(books: any[]) {
     });
 
     if (!response.ok) {
-        throw new Error('Failed to get recommendation');
+        throw new Error('Failed to get recommendations');
+    }
+
+    const data = await response.json();
+    console.log('Backend response:', data);
+
+    // Handle both single book and array responses
+    if (Array.isArray(data)) {
+        return data;
+    } else if (data && typeof data === 'object') {
+        // Backend returned a single book, wrap it in an array
+        return [data];
+    }
+
+    return [];
+}
+
+async function getReadList(username: string | null) {
+    const url = `${API_BASE_URL}/book/getBooks?username=${username}`;
+
+    const response = await fetch(url, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+    });
+
+    if (!response.ok) {
+        throw new Error(`Error making request: ${response.status}`);
     }
 
     return await response.json();
 }
 
-async function getReadList(username: string | null) {
-  const url = `${API_BASE_URL}/book/getBooks?username=${username}`;
+function getStoredRecommendations(): Book[] {
+    if (typeof window === "undefined") return [];
 
-  const response = await fetch(url, {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
+    const stored = localStorage.getItem(RECOMMENDATIONS_STORAGE_KEY);
+    if (!stored) return [];
 
-  if (!response.ok) {
-    throw new Error(`Error making request: ${response.status}`);
-  }
+    try {
+        return JSON.parse(stored);
+    } catch {
+        return [];
+    }
+}
 
-  return await response.json();
+function storeRecommendations(recommendations: Book[]) {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(RECOMMENDATIONS_STORAGE_KEY, JSON.stringify(recommendations));
+}
+
+function popRecommendation(): Book | null {
+    const recommendations = getStoredRecommendations();
+    if (recommendations.length === 0) return null;
+
+    const [first, ...rest] = recommendations;
+    storeRecommendations(rest);
+    return first;
 }
 
 export default function RecommendationPage() {
@@ -75,20 +115,40 @@ export default function RecommendationPage() {
         setRecommendation(null);
 
         try {
-            // Get user's reading list
-            if (typeof window === "undefined") return;
-            const username = localStorage.getItem("username");
-            const books = await getReadList(username);
+            // Check if we have stored recommendations
+            let storedRecommendations = getStoredRecommendations();
 
-            if (!books || books.length === 0) {
-                setError("You need to add books to your reading list first!");
-                setLoading(false);
-                return;
+            // If no stored recommendations, fetch from backend
+            if (storedRecommendations.length === 0) {
+                if (typeof window === "undefined") return;
+                const username = localStorage.getItem("username");
+                const books = await getReadList(username);
+
+                if (!books || books.length === 0) {
+                    setError("You need to add books to your reading list first!");
+                    setLoading(false);
+                    return;
+                }
+
+                // Fetch 20 recommendations from backend
+                const fetchedRecommendations = await getRecommendations(books);
+
+                // Handle both single book and array responses
+                storedRecommendations = Array.isArray(fetchedRecommendations)
+                    ? fetchedRecommendations
+                    : [fetchedRecommendations];
+
+                storeRecommendations(storedRecommendations);
             }
 
-            // Get recommendation based on reading list
-            const recommended = await getRecommendation(books);
-            setRecommendation(recommended);
+            // Pop the first recommendation
+            const nextRecommendation = popRecommendation();
+
+            if (nextRecommendation) {
+                setRecommendation(nextRecommendation);
+            } else {
+                setError("No recommendations available. Please try again.");
+            }
         } catch (err) {
             console.error("Error getting recommendation:", err);
             setError("Failed to get recommendation. Please try again.");
@@ -117,9 +177,9 @@ export default function RecommendationPage() {
 
     let coverid;
     if (recommendation && recommendation.coverid) {
-      coverid = recommendation.coverid;
+        coverid = recommendation.coverid;
     } else {
-      coverid = "/placeholder.png";
+        coverid = "/placeholder.png";
     }
 
     let genre: string[];
@@ -127,12 +187,14 @@ export default function RecommendationPage() {
         if (Array.isArray(recommendation.genre)) {
             genre = recommendation.genre;
         } else {
-            genre = [recommendation.genre]; 
+            genre = [recommendation.genre];
         }
     } else {
         genre = [];
     }
 
+    // Get remaining recommendations count
+    const remainingCount = getStoredRecommendations().length;
 
     return (
         <>
@@ -144,8 +206,15 @@ export default function RecommendationPage() {
                             Book Recommendation
                         </Typography>
                         <Typography variant="body1" color="text.secondary" maxWidth={500}>
-                            Get a personalized book recommendation based on your reading list's most popular genre
+                            Get personalized book recommendations based on your reading list's top genres and authors
                         </Typography>
+                        {remainingCount > 0 && (
+                            <Chip
+                                label={`${remainingCount} recommendation${remainingCount !== 1 ? 's' : ''} remaining`}
+                                color="primary"
+                                size="small"
+                            />
+                        )}
                     </Stack>
 
                     {!recommendation && !loading && (

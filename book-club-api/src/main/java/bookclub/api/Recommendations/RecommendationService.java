@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class RecommendationService {
@@ -16,11 +17,15 @@ public class RecommendationService {
         this.bookService = bookService;
     }
 
-    public Book getRecommendation(List<RecommendationRequest.BookInfo> books) {
+    public List<Book> getRecommendations(List<RecommendationRequest.BookInfo> books) {
+        List<Book> allRecommendations = new ArrayList<>();
+
         // Count frequency of each genre across all books
         Map<String, Integer> genreFrequency = new HashMap<>();
+        Map<String, Integer> authorFrequency = new HashMap<>();
 
         for (RecommendationRequest.BookInfo book : books) {
+            // Count genres
             if (book.getGenre() != null) {
                 for (String genre : book.getGenre()) {
                     String normalizedGenre = genre.trim().toLowerCase();
@@ -28,33 +33,76 @@ public class RecommendationService {
                             genreFrequency.getOrDefault(normalizedGenre, 0) + 1);
                 }
             }
-        }
 
-        // Find the most frequent genre
-        String mostFrequentGenre = genreFrequency.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(Map.Entry::getKey)
-                .orElse("fiction");
-
-        System.out.println("Most frequent genre: " + mostFrequentGenre);
-        System.out.println("Genre frequency map: " + genreFrequency);
-
-        // Build search query using the most frequent genre
-        String searchQuery = "subject:" + mostFrequentGenre.replace(" ", "+");
-
-        try {
-            List<Book> recommendations = bookService.getBooks(searchQuery);
-
-            if (!recommendations.isEmpty()) {
-                return recommendations.getFirst();
-            } else {
-                // Fallback: try a simpler search without the subject prefix
-                recommendations = bookService.getBooks(mostFrequentGenre.replace(" ", "+"));
-                return recommendations.isEmpty() ? new Book() : recommendations.getFirst();
+            // Count authors
+            if (book.getAuthor() != null) {
+                for (String author : book.getAuthor()) {
+                    String normalizedAuthor = author.trim().toLowerCase();
+                    authorFrequency.put(normalizedAuthor,
+                            authorFrequency.getOrDefault(normalizedAuthor, 0) + 1);
+                }
             }
-        } catch (JsonProcessingException e) {
-            System.err.println("Error processing recommendation: " + e.getMessage());
-            return new Book();
         }
+
+        // Get top 10 genres
+        List<String> topGenres = genreFrequency.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(10)
+                .map(Map.Entry::getKey)
+                .toList();
+
+        // Get top 10 authors
+        List<String> topAuthors = authorFrequency.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+                .limit(10)
+                .map(Map.Entry::getKey)
+                .toList();
+
+        System.out.println("Top 10 genres: " + topGenres);
+        System.out.println("Genre frequency map: " + genreFrequency);
+        System.out.println("Top 10 authors: " + topAuthors);
+        System.out.println("Author frequency map: " + authorFrequency);
+
+        // Get 1 book for each of the top 10 genres
+        for (String genre : topGenres) {
+            String language = "en";
+            String searchQuery = "subject:" + genre.replace(" ", "+")
+                    + "&orderBy=newest"
+                    + "&langRestrict=" + language;
+            //System.out.println(searchQuery);
+            try {
+                List<Book> genreBooks = bookService.getBooks(searchQuery);
+                //                    System.out.println(genreBook.getTitle());
+                if (!genreBooks.isEmpty()) {
+                    int randomIndex = (int) (Math.random() * genreBooks.size() % 5);
+                    //System.out.println(genreBooks.size());
+                    allRecommendations.add(genreBooks.get(randomIndex));
+                }
+            } catch (JsonProcessingException e) {
+                System.err.println("Error fetching books for genre '" + genre + "': " + e.getMessage());
+            }
+        }
+
+        // Get 1 book for each of the top 10 authors
+        for (String author : topAuthors) {
+            String language = "en";
+            String searchQuery = "inauthor:" + author.replace(" ", "+")
+                    + "&orderBy=newest"
+                    + "&langRestrict=" + language;
+            try {
+                List<Book> authorBooks = bookService.getBooks(searchQuery);
+                if (!authorBooks.isEmpty()) {
+                    int randomIndex = (int) (Math.random() * authorBooks.size() % 5);
+                    //System.out.println(authorBooks.size());
+                    allRecommendations.add(authorBooks.get(randomIndex));
+                }
+            } catch (JsonProcessingException e) {
+                System.err.println("Error fetching books for author '" + author + "': " + e.getMessage());
+            }
+        }
+
+        System.out.println("Total recommendations returned: " + allRecommendations.size());
+        return allRecommendations;
     }
+
 }

@@ -22,6 +22,25 @@ import Hotbar from "@/components/hotbar";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
+interface Book {
+    bookId: string;
+    title: string;
+    author: string | string[];
+    description: string;
+    coverid?: string;
+    genre: string | string[];
+}
+
+interface BookData {
+    username: string;
+    title: string;
+    author: string | string[];
+    bookId: string;
+    url?: string;
+    description: string;
+    genre: string | string[];
+}
+
 interface GroupLog {
     id: number;
     username: string;
@@ -37,7 +56,7 @@ interface BookClub {
     meetingSchedule: string;
 }
 
-const addBookToReadingList = async (bookData: any) => {
+const addBookToReadingList = async (bookData: BookData) => {
     try {
         const response = await fetch(`${API_BASE_URL}/book/addBook`, {
             method: 'POST',
@@ -48,7 +67,8 @@ const addBookToReadingList = async (bookData: any) => {
         });
 
         if (!response.ok) {
-            throw new Error('Failed to add book to reading list');
+            const errorText = await response.text();
+            return { success: false, message: errorText || 'Failed to add book to reading list' };
         }
 
         const data = await response.text();
@@ -59,13 +79,49 @@ const addBookToReadingList = async (bookData: any) => {
     }
 };
 
+type Notification = {
+    id: string;
+    text: string;
+    href?: string;
+    createdAt: string; // ISO timestamp
+    read: boolean;
+  };
+  
+function addNotification(text: string, href?: string) {
+    if (typeof window === "undefined") return;
+  
+    try {
+      const raw = localStorage.getItem("notifications");
+      const arr: Notification[] = raw ? JSON.parse(raw) : [];
+      const newItem: Notification = {
+        id: `${Date.now()}`,             // simple unique id
+        text,
+        href,                            // e.g., link back to the book/profile
+        createdAt: new Date().toISOString(),
+        read: false,
+      };
+      const next = [newItem, ...arr];    // newest first
+      localStorage.setItem("notifications", JSON.stringify(next));
+    } catch {
+      // If parsing fails, reset to just this one item
+      const fallback: Notification[] = [{
+        id: `${Date.now()}`,
+        text,
+        href,
+        createdAt: new Date().toISOString(),
+        read: false,
+      }];
+      localStorage.setItem("notifications", JSON.stringify(fallback));
+    }
+}
+
 export default function BookPage() {
     const router = useRouter();
     const id = router.query.id as string | undefined;
 
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState<string | null>(null);
-    const [book, setBook] = React.useState<any | null>(null);
+    const [book, setBook] = React.useState<Book | null>(null);
     const [clubs, setClubs] = React.useState<BookClub[]>([]);
     const [loadingClubs, setLoadingClubs] = React.useState(false);
 
@@ -96,7 +152,8 @@ export default function BookPage() {
                     setLoading(false);
                     return;
                 }
-            } catch { }
+            } catch (error) {
+                console.error('Error parsing cached book:', error); }
         }
     }, [id]);
 
@@ -139,7 +196,7 @@ export default function BookPage() {
                     if (!clubText.trim()) {
                         return null;
                     }
-                    return JSON.parse(clubText);
+                    return JSON.parse(clubText) as BookClub;
                 } catch (err) {
                     console.error(`Error parsing club ${log.groupId}:`, err);
                     return null;
@@ -147,7 +204,7 @@ export default function BookPage() {
             });
 
             const clubData = await Promise.all(clubFetches);
-            const validClubs = clubData.filter(club => club !== null);
+            const validClubs = clubData.filter((club): club is BookClub => club !== null);
             setClubs(validClubs);
         } catch (err) {
             console.error("Error loading user's clubs", err);
@@ -180,7 +237,7 @@ export default function BookPage() {
 
         setAddingToList(true);
 
-        const bookData = {
+        const bookData: BookData = {
             username: username,
             title: book.title,
             author: book.author,
@@ -199,10 +256,12 @@ export default function BookPage() {
                 message: "Book added to reading list successfully!",
                 severity: "success"
             });
+
+            addNotification(`Added “${book.title}” to your reading list`, `/book/${book.bookId}`);
         } else {
             setSnackbar({
                 open: true,
-                message: "Failed to add book",
+                message: result.message,
                 severity: "error"
             });
         }
@@ -233,7 +292,7 @@ export default function BookPage() {
 
         setAddingToGroup(true);
 
-        const bookData = {
+        const bookData: BookData = {
             username: groupName, // Using group name as username
             title: book.title,
             author: book.author,
@@ -253,10 +312,12 @@ export default function BookPage() {
                 message: `Book added to ${groupName}'s reading list!`,
                 severity: "success"
             });
+
+            addNotification(`Added “${book.title}” to ${groupName}'s reading list`, `/book/${book.bookId}`);
         } else {
             setSnackbar({
                 open: true,
-                message: `Failed to add book to ${groupName}`,
+                message: result.message,
                 severity: "error"
             });
         }

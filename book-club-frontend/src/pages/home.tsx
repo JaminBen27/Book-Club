@@ -18,12 +18,17 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 export default function HomePage() {
     const [username, setUsername] = useState("");
+    const [firstName, setFirstName] = useState("");
     const router = useRouter();
 
     useEffect(() => {
         const storedUsername = localStorage.getItem("username");
+        const storedFirstName = localStorage.getItem("firstName");
         if (storedUsername) {
             setUsername(storedUsername);
+        }
+        if (storedFirstName) {
+            setFirstName(storedFirstName);
         }
     }, []);
     const handleLogout = ()=> {
@@ -45,16 +50,16 @@ export default function HomePage() {
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h3" align="center">
-                                Word Up
+                                Welcome, {firstName}!
                             </Typography>
                             <Typography variant="body1" color="text.secondary" align="center">
-                                by the Sherlock Homies
+                                Continue where you left off.
                             </Typography>
                         </CardContent>
                     </Card>
                     <Stack alignItems="center" gap={2} sx={{ paddingTop: 15 }}>
 
-                        {/* Here is a link to another page */}
+                        
 
                         <Button 
                             variant="contained" 
