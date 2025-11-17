@@ -49,14 +49,14 @@ public class RecommendationService {
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                 .limit(10)
                 .map(Map.Entry::getKey)
-                .collect(Collectors.toList());
+                .toList();
 
         // Get top 10 authors
         List<String> topAuthors = authorFrequency.entrySet().stream()
                 .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                 .limit(10)
                 .map(Map.Entry::getKey)
-                .collect(Collectors.toList());
+                .toList();
 
         System.out.println("Top 10 genres: " + topGenres);
         System.out.println("Genre frequency map: " + genreFrequency);
@@ -65,11 +65,18 @@ public class RecommendationService {
 
         // Get 1 book for each of the top 10 genres
         for (String genre : topGenres) {
-            String searchQuery = "subject:" + genre.replace(" ", "+");
+            String language = "en";
+            String searchQuery = "subject:" + genre.replace(" ", "+")
+                    + "&orderBy=newest"
+                    + "&langRestrict=" + language;
+            //System.out.println(searchQuery);
             try {
                 List<Book> genreBooks = bookService.getBooks(searchQuery);
+                //                    System.out.println(genreBook.getTitle());
                 if (!genreBooks.isEmpty()) {
-                    allRecommendations.add(genreBooks.getFirst());
+                    int randomIndex = (int) (Math.random() * genreBooks.size() % 5);
+                    //System.out.println(genreBooks.size());
+                    allRecommendations.add(genreBooks.get(randomIndex));
                 }
             } catch (JsonProcessingException e) {
                 System.err.println("Error fetching books for genre '" + genre + "': " + e.getMessage());
@@ -78,11 +85,16 @@ public class RecommendationService {
 
         // Get 1 book for each of the top 10 authors
         for (String author : topAuthors) {
-            String searchQuery = "inauthor:" + author.replace(" ", "+");
+            String language = "en";
+            String searchQuery = "inauthor:" + author.replace(" ", "+")
+                    + "&orderBy=newest"
+                    + "&langRestrict=" + language;
             try {
                 List<Book> authorBooks = bookService.getBooks(searchQuery);
                 if (!authorBooks.isEmpty()) {
-                    allRecommendations.add(authorBooks.getFirst());
+                    int randomIndex = (int) (Math.random() * authorBooks.size() % 5);
+                    //System.out.println(authorBooks.size());
+                    allRecommendations.add(authorBooks.get(randomIndex));
                 }
             } catch (JsonProcessingException e) {
                 System.err.println("Error fetching books for author '" + author + "': " + e.getMessage());
@@ -93,9 +105,4 @@ public class RecommendationService {
         return allRecommendations;
     }
 
-    // Keep the old method for backward compatibility if needed
-//    public Book getRecommendation(List<RecommendationRequest.BookInfo> books) {
-//        List<Book> recommendations = getRecommendations(books);
-//        return recommendations.isEmpty() ? new Book() : recommendations.getFirst();
-//    }
 }

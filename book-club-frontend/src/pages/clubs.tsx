@@ -29,6 +29,36 @@ import {
 import Hotbar from "@/components/hotbar";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
+// Storage key prefix for club recommendations
+const CLUB_RECOMMENDATIONS_PREFIX = 'clubRecommendations_';
+
+function getStoredClubRecommendations(clubName: string): Book[] {
+    if (typeof window === "undefined") return [];
+
+    const stored = localStorage.getItem(CLUB_RECOMMENDATIONS_PREFIX + clubName);
+    if (!stored) return [];
+
+    try {
+        return JSON.parse(stored);
+    } catch {
+        return [];
+    }
+}
+
+function storeClubRecommendations(clubName: string, recommendations: Book[]) {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(CLUB_RECOMMENDATIONS_PREFIX + clubName, JSON.stringify(recommendations));
+}
+
+function popClubRecommendation(clubName: string): Book | null {
+    const recommendations = getStoredClubRecommendations(clubName);
+    if (recommendations.length === 0) return null;
+
+    const [first, ...rest] = recommendations;
+    storeClubRecommendations(clubName, rest);
+    return first;
+}
+
 interface GroupLog {
     id: number;
     username: string;
@@ -50,16 +80,21 @@ interface Book {
     author: string | string[];
     description: string;
     coverid?: string | null;
+    url?: string; // Google Books cover image URL
     genre: string | string[];
+    id?: number; // Database ID
+    username?: string; // Username who added it
 }
 
-async function getRecommendation(books: any[]) {
+async function getRecommendation(books: any[]): Promise<Book[]> {
     const requestBody = {
         books: books.map(b => ({
             author: typeof b.author === 'string' ? b.author.split(', ') : b.author,
             genre: typeof b.genre === 'string' ? b.genre.split(', ') : b.genre
         }))
     };
+
+    console.log("🔍 Sending request to recommendation API:", requestBody);
 
     const response = await fetch(`${API_BASE_URL}/recommendation/suggest`, {
         method: 'POST',
@@ -71,7 +106,18 @@ async function getRecommendation(books: any[]) {
         throw new Error('Failed to get recommendation');
     }
 
-    return await response.json();
+    const data = await response.json();
+    console.log("🔍 Raw API Response:", data);
+
+    // Handle both single book and array responses
+    if (Array.isArray(data)) {
+        return data;
+    } else if (data && typeof data === 'object') {
+        // Backend returned a single book, wrap it in an array
+        return [data];
+    }
+
+    return [];
 }
 
 async function getReadList(username: string | null) {
@@ -185,18 +231,43 @@ export default function Club() {
         setRecommendation(null);
 
         try {
-            // Get club's reading list
-            const books = await getReadList(groupName);
+            // Check if we have stored recommendations for this club
+            let storedRecommendations = getStoredClubRecommendations(groupName);
 
-            if (!books || books.length === 0) {
-                setRecommendationError("This club needs to add books to their reading list first!");
-                setLoadingRecommendation(false);
-                return;
+            // If no stored recommendations, fetch from backend
+            if (storedRecommendations.length === 0) {
+                console.log("📚 No stored recommendations, fetching from API...");
+
+                // Get club's reading list
+                const books = await getReadList(groupName);
+                console.log("📚 Club's reading list:", books);
+
+                if (!books || books.length === 0) {
+                    setRecommendationError("This club needs to add books to their reading list first!");
+                    setLoadingRecommendation(false);
+                    return;
+                }
+
+                // Fetch recommendations from backend
+                const fetchedRecommendations = await getRecommendation(books);
+                console.log("📚 Fetched recommendations:", fetchedRecommendations);
+
+                // Store all recommendations
+                storedRecommendations = fetchedRecommendations;
+                storeClubRecommendations(groupName, storedRecommendations);
+            } else {
+                console.log(`📚 Using stored recommendations (${storedRecommendations.length} remaining)`);
             }
 
-            // Get recommendation based on club's reading list
-            const recommended = await getRecommendation(books);
-            setRecommendation(recommended);
+            // Pop the first recommendation
+            const nextRecommendation = popClubRecommendation(groupName);
+
+            if (nextRecommendation) {
+                console.log("📚 Showing recommendation:", nextRecommendation);
+                setRecommendation(nextRecommendation);
+            } else {
+                setRecommendationError("No recommendations available. Please try again.");
+            }
         } catch (err) {
             console.error("Error getting recommendation:", err);
             setRecommendationError("Failed to get recommendation. Please try again.");
@@ -222,17 +293,38 @@ export default function Club() {
     // Helper functions for recommendation display
     const getAuthor = (book: Book | null) => {
         if (!book || !book.author) return "Unknown";
-        return Array.isArray(book.author) ? book.author.join(", ") : book.author;
+        if (Array.isArray(book.author)) {
+            return book.author.join(", ");
+        }
+        return book.author;
     };
 
     const getCoverUrl = (book: Book | null) => {
-        return book?.coverid || "/placeholder.png";
+        if (!book) return "/placeholder.png";
+
+        // Check for coverid field (from recommendation API)
+        if (book.coverid) {
+            return book.coverid;
+        }
+
+        // Fallback to url field (from reading list)
+        if (book.url) {
+            return book.url;
+        }
+
+        return "/placeholder.png";
     };
 
     const getGenres = (book: Book | null): string[] => {
         if (!book || !book.genre) return [];
-        return Array.isArray(book.genre) ? book.genre : [book.genre];
+        if (Array.isArray(book.genre)) {
+            return book.genre;
+        }
+        return [book.genre];
     };
+
+    // Get remaining recommendations count for current club
+    const remainingCount = selectedClubName ? getStoredClubRecommendations(selectedClubName).length : 0;
 
     console.log("About to render clubs page");
 
@@ -345,7 +437,19 @@ export default function Club() {
                     fullWidth
                 >
                     <DialogTitle>
-                        Book Recommendation for {selectedClubName}
+                        <Stack spacing={1}>
+                            <Typography variant="h6">
+                                Book Recommendation for {selectedClubName}
+                            </Typography>
+                            {remainingCount > 0 && (
+                                <Chip
+                                    label={`${remainingCount} recommendation${remainingCount !== 1 ? 's' : ''} remaining`}
+                                    color="primary"
+                                    size="small"
+                                    sx={{ width: 'fit-content' }}
+                                />
+                            )}
+                        </Stack>
                     </DialogTitle>
                     <DialogContent>
                         {loadingRecommendation && (
@@ -371,7 +475,7 @@ export default function Club() {
                                     <CardMedia
                                         component="img"
                                         image={getCoverUrl(recommendation)}
-                                        alt={`${recommendation.title} cover`}
+                                        alt={`${recommendation.title || 'Book'} cover`}
                                         sx={{
                                             width: "100%",
                                             aspectRatio: "3 / 4",
@@ -385,7 +489,7 @@ export default function Club() {
 
                                 <Stack spacing={2} flex={1}>
                                     <Typography variant="h5" fontWeight={700}>
-                                        {recommendation.title}
+                                        {recommendation.title || "Unknown Title"}
                                     </Typography>
                                     <Typography variant="body1" color="text.secondary">
                                         by {getAuthor(recommendation)}
