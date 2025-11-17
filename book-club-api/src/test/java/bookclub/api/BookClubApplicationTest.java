@@ -5,13 +5,16 @@ import bookclub.api.Security.User.*;
 import bookclub.api.Security.config.JwtService;
 import bookclub.api.auth.*;
 import bookclub.api.googleBooks.*;
+import bookclub.api.Invite.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.*;
@@ -90,4 +93,18 @@ public class BookClubApplicationTest {
 
         assertFalse(bookList.isEmpty());
     }
+
+    @InjectMocks
+    private InviteController inviteController; // your controller
+
+    @Mock
+    private InviteService inviteSerive;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+    }
+
+
+
 }

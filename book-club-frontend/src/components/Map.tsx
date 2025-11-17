@@ -1,23 +1,10 @@
 // src/MapView.js
+'use client';
 import React, { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-
-<<<<<<< HEAD
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
-=======
-'use client';
-
-export default function MapView() {
-    const pos: [number, number] = [40.7128, -74.006];
->>>>>>> 5d91321dfc807b8585d411e60438bdb630b4d30c
 
 interface Coordinates {
     lat: number;
