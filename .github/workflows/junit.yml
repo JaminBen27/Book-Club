@@ -1,0 +1,27 @@
+name: junit.yml
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4.0.0
+
+      - name: JUnit Test
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle' # Cache Gradle dependencies
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew build # This command typically includes running tests by default
+
+      - name: Run JUnit Tests (Explicitly, if needed)
+        run: ./gradlew test
