@@ -34,6 +34,7 @@ export default function HomePage() {
     const handleLogout = ()=> {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
+        localStorage.removeItem("bookRecommendations");
         router.push("/login");
     }
     // Page content
@@ -50,7 +51,7 @@ export default function HomePage() {
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h3" align="center">
-                                Welcome, {firstName}!
+                                Welcome, {username}!
                             </Typography>
                             <Typography variant="body1" color="text.secondary" align="center">
                                 Continue where you left off.

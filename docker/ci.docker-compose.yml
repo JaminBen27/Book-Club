@@ -1,5 +1,4 @@
 # docker/ci.docker-compose.yml - Optimized
-
 services:
   frontend:
     image: book-club-frontend
@@ -18,7 +17,6 @@ services:
       - '3000:3000'
     depends_on:
       - api
-
   api:
     image: book-club-api
     build:
@@ -35,9 +33,9 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
     depends_on:
       - db
-
   db:
     image: mysql:8.4.2
     command: --mysql-native-password=ON
@@ -49,9 +47,7 @@ services:
       MYSQL_DATABASE: bookclub
     volumes:
       - mysql-data:/var/lib/mysql
-
 volumes:
   mysql-data:
-
 # Note: we are taking advantage of the Docker network that is automatically created so
 # that these containers are able to communicate with each other.

@@ -18,6 +18,7 @@ export default function Home() {
 
   useEffect(() => {
     // Get username from localStorage when component mounts
+    router.push("/login");
     const storedUsername = localStorage.getItem("username");
     if (storedUsername) {
       setUsername(storedUsername);

@@ -19,7 +19,7 @@ public class RecommendationController {
     public ResponseEntity<List<Book>> getRecommendation(@RequestBody RecommendationRequest request) {
         List<Book> recommendations = service.getRecommendations(request.getBooks());
         for(Book recommendation : recommendations) {
-            System.out.println(recommendation.getTitle());
+            System.out.println(recommendation.toString());
         }
         return ResponseEntity.ok(recommendations);
     }

@@ -20,21 +20,20 @@ public class RecommendationService {
     public List<Book> getRecommendations(List<RecommendationRequest.BookInfo> books) {
         List<Book> allRecommendations = new ArrayList<>();
 
-        // Count frequency of each genre across all books
         Map<String, Integer> genreFrequency = new HashMap<>();
         Map<String, Integer> authorFrequency = new HashMap<>();
 
         for (RecommendationRequest.BookInfo book : books) {
-            // Count genres
             if (book.getGenre() != null) {
                 for (String genre : book.getGenre()) {
-                    String normalizedGenre = genre.trim().toLowerCase();
-                    genreFrequency.put(normalizedGenre,
-                            genreFrequency.getOrDefault(normalizedGenre, 0) + 1);
+                    if(!genre.equals("Fiction")) {
+                        String normalizedGenre = genre.trim().toLowerCase();
+                        genreFrequency.put(normalizedGenre,
+                                genreFrequency.getOrDefault(normalizedGenre, 0) + 1);
+                    }
                 }
             }
 
-            // Count authors
             if (book.getAuthor() != null) {
                 for (String author : book.getAuthor()) {
                     String normalizedAuthor = author.trim().toLowerCase();
@@ -62,8 +61,7 @@ public class RecommendationService {
         System.out.println("Genre frequency map: " + genreFrequency);
         System.out.println("Top 10 authors: " + topAuthors);
         System.out.println("Author frequency map: " + authorFrequency);
-
-        // Get 1 book for each of the top 10 genres
+        // get 10 genre realted books
         for (String genre : topGenres) {
             String language = "en";
             String searchQuery = "subject:" + genre.replace(" ", "+")
@@ -76,8 +74,10 @@ public class RecommendationService {
                 if (!genreBooks.isEmpty()) {
                     int randomIndex = (int) (Math.random() * genreBooks.size() % 5);
                     //System.out.println(genreBooks.size());
-                    allRecommendations.add(genreBooks.get(randomIndex));
-                }
+                    Book b = genreBooks.get(randomIndex);
+                    if(b.getAuthor() != null && b.getGenre().toString().length() < 3) {
+                        allRecommendations.add(genreBooks.get(randomIndex));
+                    }}
             } catch (JsonProcessingException e) {
                 System.err.println("Error fetching books for genre '" + genre + "': " + e.getMessage());
             }

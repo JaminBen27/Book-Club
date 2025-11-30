@@ -206,7 +206,7 @@ export default function RecommendationPage() {
                             Book Recommendation
                         </Typography>
                         <Typography variant="body1" color="text.secondary" maxWidth={500}>
-                            Get personalized book recommendations based on your reading list's top genres and authors
+                            Get personalized book recommendations based on your reading list&#39;s top genres and authors
                         </Typography>
                         {remainingCount > 0 && (
                             <Chip

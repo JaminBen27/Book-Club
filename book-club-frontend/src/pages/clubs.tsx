@@ -80,10 +80,10 @@ interface Book {
     author: string | string[];
     description: string;
     coverid?: string | null;
-    url?: string; // Google Books cover image URL
+    url?: string; 
     genre: string | string[];
-    id?: number; // Database ID
-    username?: string; // Username who added it
+    id?: number; 
+    username?: string; 
 }
 
 async function getRecommendation(books: any[]): Promise<Book[]> {
@@ -109,11 +109,9 @@ async function getRecommendation(books: any[]): Promise<Book[]> {
     const data = await response.json();
     console.log("🔍 Raw API Response:", data);
 
-    // Handle both single book and array responses
     if (Array.isArray(data)) {
         return data;
     } else if (data && typeof data === 'object') {
-        // Backend returned a single book, wrap it in an array
         return [data];
     }
 
@@ -140,7 +138,6 @@ export default function Club() {
     const [username, setUsername] = useState<string | null>(null);
     const router = useRouter();
 
-    // Recommendation dialog state
     const [recommendationDialog, setRecommendationDialog] = useState(false);
     const [loadingRecommendation, setLoadingRecommendation] = useState(false);
     const [recommendation, setRecommendation] = useState<Book | null>(null);
@@ -149,7 +146,6 @@ export default function Club() {
 
     console.log("Clubs page rendering, username:", username, "clubs:", clubs);
 
-    // Load username from localStorage (client-side only)
     useEffect(() => {
         const storedUsername = localStorage.getItem("username");
         if (storedUsername) {
@@ -157,7 +153,6 @@ export default function Club() {
         }
     }, []);
 
-    // Fetch clubs once username is available
     useEffect(() => {
         if (!username) return; // don't fetch until username is ready
         console.log("this is the username" + username);
@@ -166,7 +161,6 @@ export default function Club() {
             try {
                 const res = await fetch(`${API_BASE_URL}/api/groupLog/user/${username}`);
 
-                // Check if response is ok and has content
                 if (!res.ok) {
                     console.error(`Failed to fetch group logs: ${res.status} ${res.statusText}`);
                     return;
@@ -216,7 +210,6 @@ export default function Club() {
     }, [username]);
 
     const handleViewReadList = (groupName: string) => {
-        // Navigate to readList page with the group name as username parameter
         router.push({
             pathname: '/readList',
             query: { username: groupName }
@@ -231,14 +224,11 @@ export default function Club() {
         setRecommendation(null);
 
         try {
-            // Check if we have stored recommendations for this club
             let storedRecommendations = getStoredClubRecommendations(groupName);
 
-            // If no stored recommendations, fetch from backend
             if (storedRecommendations.length === 0) {
                 console.log("📚 No stored recommendations, fetching from API...");
 
-                // Get club's reading list
                 const books = await getReadList(groupName);
                 console.log("📚 Club's reading list:", books);
 
@@ -247,12 +237,9 @@ export default function Club() {
                     setLoadingRecommendation(false);
                     return;
                 }
-
-                // Fetch recommendations from backend
                 const fetchedRecommendations = await getRecommendation(books);
                 console.log("📚 Fetched recommendations:", fetchedRecommendations);
 
-                // Store all recommendations
                 storedRecommendations = fetchedRecommendations;
                 storeClubRecommendations(groupName, storedRecommendations);
             } else {
@@ -302,12 +289,10 @@ export default function Club() {
     const getCoverUrl = (book: Book | null) => {
         if (!book) return "/placeholder.png";
 
-        // Check for coverid field (from recommendation API)
         if (book.coverid) {
             return book.coverid;
         }
 
-        // Fallback to url field (from reading list)
         if (book.url) {
             return book.url;
         }
