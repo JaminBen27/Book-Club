@@ -14,7 +14,7 @@ RUN ./gradlew dependencies --no-daemon || true
 COPY src ./src
 
 # Run JUnit tests
-RUN ./gradlew test --no-daemon
+RUN ./gradlew build -x test --no-daemon
 
 # Build with optimizations
 RUN ./gradlew build --no-daemon -p .\
