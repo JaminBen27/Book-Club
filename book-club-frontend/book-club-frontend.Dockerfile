@@ -1,40 +1,35 @@
-# book-club-frontend.Dockerfile - Optimized
 # Stage 1: Build the project
 FROM node:20-alpine AS build
 WORKDIR /build
 
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-
 # Install pnpm globally
 RUN npm install -g pnpm
 
-# Copy only dependency files first for better caching
+# Copy only dependency files first
 COPY package.json pnpm-lock.yaml* ./
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
 # Copy the rest of the project
-COPY ../docker .
+COPY . .
 
-# Build the app with optimizations
+# Disable Next.js tracking + build
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm run build
 
-# Stage 2: Run the app
+# Stage 2: Serve the app
 FROM node:20-alpine
 WORKDIR /app
 
-# Install pnpm again (for runtime)
 RUN npm install -g pnpm
 
-# Copy only necessary files for runtime
-# Don't copy everything - this was causing bloat!
+# Copy runtime files only
 COPY --from=build /build/package.json /build/pnpm-lock.yaml ./
 COPY --from=build /build/.next ./.next
 COPY --from=build /build/public ./public
 COPY --from=build /build/node_modules ./node_modules
 
-# Run the app
+EXPOSE 3000
+
 ENTRYPOINT ["pnpm", "start"]
