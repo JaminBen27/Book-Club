@@ -8,7 +8,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/book")
-@CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
+@CrossOrigin(origins = {"http://35.202.91.206:3000", "http://localhost:3000"}) // allow frontend
 @RequiredArgsConstructor
 public class bookLogController {
     private final bookLogService service;

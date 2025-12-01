@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
-@CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
+@CrossOrigin(origins = {"http://35.202.91.206:3000", "http://localhost:3000"}) // allow frontend
 public class BookClubController {
     private final BookClubDB db;
 
