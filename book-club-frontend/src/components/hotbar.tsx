@@ -18,7 +18,7 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { HomeRounded, GroupsRounded } from '@mui/icons-material';
+import { HomeRounded, GroupsRounded, PersonAddRounded } from '@mui/icons-material';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { searchService } from "@/services/searchService";
@@ -214,6 +214,12 @@ export default function Hotbar() {
                                     <GroupsRounded fontSize="small" />
                                 </ListItemIcon>
                                 <ListItemText primary="Clubs" />
+                            </MenuItem>
+                            <MenuItem component={Link} href="/join-requests" onClick={handleMenuClose}>
+                                <ListItemIcon>
+                                    <PersonAddRounded fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText primary="Join Requests" />
                             </MenuItem>
                         </Menu>
 
