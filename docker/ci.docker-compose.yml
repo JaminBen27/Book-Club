@@ -1,57 +1,46 @@
-# docker/ci.docker-compose.yml - Optimized
+version: "3.9"
 
 services:
   frontend:
-    image: book-club-frontend
+    container_name: frontend
     build:
       context: ../book-club-frontend
       dockerfile: ../book-club-frontend/book-club-frontend.Dockerfile
-      # Enable BuildKit cache for faster rebuilds
-      args:
-        NEXT_PUBLIC_API_URL: http://35.202.91.206:8080
-      cache_from:
-        - book-club-frontend:latest
     restart: always
     environment:
-      NEXT_PUBLIC_API_URL: http://35.202.91.206:8080
+      NEXT_PUBLIC_API_URL: "http://35.202.91.206:8080"
     ports:
-      - '3000:3000'
+      - "3000:3000"
     depends_on:
       - api
 
   api:
-    image: book-club-api
+    container_name: backend
     build:
       context: ../book-club-api
       dockerfile: ../book-club-api/book-club-api.Dockerfile
-      # Enable BuildKit cache for faster rebuilds
-      cache_from:
-        - book-club-api:latest
     restart: always
     ports:
-      - '8080:8080'
+      - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/bookclub
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: password
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/bookclub"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: "password"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: "update"
     depends_on:
       - db
 
   db:
-    image: mysql:8.4.2
+    image: mysql:8.0
     command: --mysql-native-password=ON
     restart: always
-    ports:
-      - '3307:3306'
     environment:
       MYSQL_ROOT_PASSWORD: password
       MYSQL_DATABASE: bookclub
     volumes:
       - mysql-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
 
 volumes:
   mysql-data:
-
-# Note: we are taking advantage of the Docker network that is automatically created so
-# that these containers are able to communicate with each other.
