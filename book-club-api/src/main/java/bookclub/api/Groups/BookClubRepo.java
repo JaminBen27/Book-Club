@@ -23,7 +23,7 @@ public interface BookClubRepo extends JpaRepository<BookClub, Long>, JpaSpecific
             "OR LOWER(b.description) LIKE LOWER(CONCAT('%', :query, '%')) " +
             "OR LOWER(b.meetingSchedule) LIKE LOWER(CONCAT('%', :query, '%'))) "+
             "AND (:location IS NULL OR LOWER(b.location) = LOWER(:location))" +
-            "AND (:isPrivate IS NULL OR b.isPrivate = :isPrivate)")
+            "OR (:isPrivate IS NULL OR b.isPrivate = :isPrivate)")
     List<BookClub> searchClubs(@Param("query") String query, @Param("location") String location);
 
 }
