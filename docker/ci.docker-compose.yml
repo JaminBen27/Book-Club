@@ -5,7 +5,7 @@ services:
     image: book-club-frontend
     build:
       context: ../book-club-frontend
-      dockerfile: ../docker/book-club-frontend.Dockerfile
+      dockerfile: ../book-club-frontend/book-club-frontend.Dockerfile
       # Enable BuildKit cache for faster rebuilds
       args:
         NEXT_PUBLIC_API_URL: http://35.239.174.10:8080
@@ -23,7 +23,7 @@ services:
     image: book-club-api
     build:
       context: ../book-club-api
-      dockerfile: ../docker/book-club-api.Dockerfile
+      dockerfile: ../book-club-api/book-club-api.Dockerfile
       # Enable BuildKit cache for faster rebuilds
       cache_from:
         - book-club-api:latest

@@ -16,7 +16,7 @@ COPY package.json pnpm-lock.yaml* ./
 RUN pnpm install --frozen-lockfile
 
 # Copy the rest of the project
-COPY . .
+COPY ../docker .
 
 # Build the app with optimizations
 ENV NEXT_TELEMETRY_DISABLED=1
