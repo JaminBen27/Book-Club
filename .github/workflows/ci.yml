@@ -21,7 +21,7 @@ jobs:
       - name: Build Frontend Docker Image
         run: |
           cd book-club-frontend
-          docker build -t frontend:latest .
+          docker build -f book-club-frontend.Dockerfile -t frontend:latest .
           cd ..
 
       - name: Stop old containers if exist
