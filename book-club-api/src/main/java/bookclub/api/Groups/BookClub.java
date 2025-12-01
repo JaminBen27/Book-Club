@@ -17,6 +17,7 @@ public class BookClub {
     private String location;
     @JsonProperty("meetingSchedule")
     private String meetingSchedule;
+    private Boolean isPrivate;
 
     public Long getId() {
         return id;
@@ -66,15 +67,20 @@ public class BookClub {
         this.meetingSchedule = meetingSchedule;
     }
 
+    public Boolean getisPrivate() {return isPrivate;}
+
+    public void setisPrivate(Boolean isPrivate) {this.isPrivate = isPrivate;}
+
     @Override
     public String toString() {
         return "BookClub{" +
                 "id=" + id +
-                ", owner_name='" + ownerName + '\'' +
+                ", ownerName='" + ownerName + '\'' +
                 ", name='" + name + '\'' +
                 ", description='" + description + '\'' +
                 ", location='" + location + '\'' +
                 ", meetingSchedule='" + meetingSchedule + '\'' +
+                ", isPrivate=" + isPrivate +
                 '}';
     }
 }
