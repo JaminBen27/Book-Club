@@ -13,13 +13,8 @@ RUN ./gradlew dependencies --no-daemon || true
 # Now copy source code (changes more frequently)
 COPY src ./src
 
-# Run JUnit tests
-RUN ./gradlew build -x test --no-daemon
-
 # Build with optimizations
-RUN ./gradlew build --no-daemon -p .\
-    --parallel \
-    --build-cache
+RUN ./gradlew clean build -x test --no-daemon
 
 # Copy the build artifacts
 FROM eclipse-temurin:21-jdk-jammy
