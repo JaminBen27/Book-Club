@@ -91,9 +91,11 @@ export default function CreateAccount() {
     });
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarMessage, setSnackbarMessage] = useState("");
+    const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">("error");
 
-    const showSnackbar = (message: string) => {
+    const showSnackbar = (message: string, severity: "success" | "error" = "error") => {
         setSnackbarMessage(message);
+        setSnackbarSeverity(severity);
         setSnackbarOpen(true);
     };
 
@@ -181,26 +183,61 @@ export default function CreateAccount() {
         }
 
         try {
-            const response = await fetch(`${API_BASE_URL}/users/register`, {
+            // Step 1: Register the user
+            const registerResponse = await fetch(`${API_BASE_URL}/users/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, password }),
             });
 
-            if (response.status === 500) {
+            if (registerResponse.status === 500) {
                 showSnackbar("Invalid username");
                 return;
             }
 
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({ message: 'Registration failed' }));
-                showSnackbar(errorData.message || `Registration failed (${response.status})`);
+            if (!registerResponse.ok) {
+                const errorData = await registerResponse.json().catch(() => ({ message: 'Registration failed' }));
+                showSnackbar(errorData.message || `Registration failed (${registerResponse.status})`);
                 return;
             }
 
-            const data = await response.json();
-            alert(`Account created for ${data.username || username}`);
-            router.push("/login");
+            const registerData = await registerResponse.json();
+
+            // Step 2: Automatically log in the user
+            const loginResponse = await fetch(`${API_BASE_URL}/users/authenticate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password }),
+            });
+
+            if (!loginResponse.ok) {
+                // Registration succeeded but login failed - redirect to login page
+                showSnackbar("Account created! Please log in.", "success");
+                setTimeout(() => router.push("/login"), 1500);
+                return;
+            }
+
+            const loginData = await loginResponse.json();
+
+            // Step 3: Store credentials and redirect
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('token', loginData.token);
+                localStorage.setItem('username', username);
+
+                showSnackbar(`Welcome ${username}! Account created successfully.`, "success");
+
+                // Small delay to show success message before redirect
+                setTimeout(() => {
+                    const redirectPath = localStorage.getItem('redirectAfterLogin');
+
+                    if (redirectPath) {
+                        localStorage.removeItem('redirectAfterLogin');
+                        router.push(redirectPath);
+                    } else {
+                        router.push("/home");
+                    }
+                }, 1000);
+            }
         } catch (error) {
             console.error("Error during registration:", error);
             showSnackbar("An error occurred. Please try again later.");
@@ -371,7 +408,11 @@ export default function CreateAccount() {
                     onClose={handleSnackbarClose}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
                 >
-                    <Alert onClose={handleSnackbarClose} severity="error" sx={{ width: '100%' }}>
+                    <Alert
+                        onClose={handleSnackbarClose}
+                        severity={snackbarSeverity}
+                        sx={{ width: '100%' }}
+                    >
                         {snackbarMessage}
                     </Alert>
                 </Snackbar>

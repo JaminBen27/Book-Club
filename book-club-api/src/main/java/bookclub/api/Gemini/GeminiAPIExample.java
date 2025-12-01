@@ -11,10 +11,9 @@ import java.net.http.HttpResponse;
 
 public class GeminiAPIExample {
     private static final String API_KEY = System.getenv("GEMINI_API_KEY");
-    // Changed to v1 API
     private static final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
     public static void main(String[] args) throws Exception {
-        String prompt = "Explain quantum computing in simple terms";
+        String prompt = "Explain quantum computing ibjhfcghvjbjnn simple terms";
         String response = callGeminiAPI(prompt);
         System.out.println("Response: " + response);
     }
@@ -23,7 +22,6 @@ public class GeminiAPIExample {
         HttpClient client = HttpClient.newHttpClient();
         ObjectMapper mapper = new ObjectMapper();
 
-        // Build request body using Jackson
         ArrayNode partsArray = mapper.createArrayNode();
         ObjectNode textPart = mapper.createObjectNode();
         textPart.put("text", prompt);
@@ -38,14 +36,12 @@ public class GeminiAPIExample {
         ObjectNode requestBody = mapper.createObjectNode();
         requestBody.set("contents", contentsArray);
 
-        // Create HTTP request
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(API_URL + "?key=" + API_KEY))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(requestBody)))
                 .build();
 
-        // Send request
         HttpResponse<String> response = client.send(request,
                 HttpResponse.BodyHandlers.ofString());
 
