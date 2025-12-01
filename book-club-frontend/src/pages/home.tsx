@@ -73,12 +73,18 @@ export default function HomePage() {
                         </Button>
                         <Link href="/readList">
                             <Button variant="contained" color="success">
-                                readList
+                                Reading List
                             </Button>
                         </Link>
                         <Link href="/recommendation">
                             <Button variant="contained" color="success">
-                                recommendation
+                                Recommendation
+                            </Button>
+                        </Link>
+
+                        <Link href="/friend">
+                            <Button variant="contained" color="success">
+                                Friends
                             </Button>
                         </Link>
 
