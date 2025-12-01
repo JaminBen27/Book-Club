@@ -18,15 +18,12 @@ export default function Home() {
 
   useEffect(() => {
     // Get username from localStorage when component mounts
-    router.push("/login");
-    const storedUsername = localStorage.getItem("username");
-    if (storedUsername) {
-      setUsername(storedUsername);
-    }
+      handleLogout();
   }, []);
   const handleLogout = ()=> {
     localStorage.removeItem("token");
     localStorage.removeItem("username");
+    localStorage.clear();
     router.push("/login");
   }
   return (

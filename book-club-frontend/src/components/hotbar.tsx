@@ -234,7 +234,7 @@ export default function Hotbar() {
                                 <SearchIcon />
                             </SearchIconWrapper>
                             <StyledInputBase
-                                placeholder="Search…"
+                                placeholder="Search Book..."
                                 onKeyDown={handleKeyDown}
                                 value={query}
                                 onChange={(e) => setquery(e.target.value)}
