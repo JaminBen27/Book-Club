@@ -15,19 +15,21 @@ jobs:
       - name: Build Backend Docker Image
         run: |
           cd book-club-api
-          docker build -t backend:latest .
+          docker build -f book-club-api.Dockerfile -t backend:latest .
+          cd ..
 
       - name: Build Frontend Docker Image
         run: |
           cd book-club-frontend
           docker build -t frontend:latest .
+          cd ..
 
       - name: Stop old containers if exist
         run: |
-          docker stop book-club-api || true
-          docker stop book-club-frontend || true
-          docker rm book-club-api || true
-          docker rm book-club-frontend || true
+          docker stop backend || true
+          docker stop frontend || true
+          docker rm backend || true
+          docker rm frontend || true
 
       - name: Run new containers
         run: |
