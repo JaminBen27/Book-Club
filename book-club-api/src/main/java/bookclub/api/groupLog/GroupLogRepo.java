@@ -1,6 +1,5 @@
 package bookclub.api.groupLog;
 
-import bookclub.api.bookLog.bookLog;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

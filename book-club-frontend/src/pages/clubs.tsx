@@ -72,6 +72,7 @@ interface BookClub {
     description: string;
     location: string;
     meetingSchedule: string;
+    isPrivate?: boolean;
 }
 
 interface Book {
@@ -378,6 +379,7 @@ export default function Club() {
                                             <TableCell align="center">Description</TableCell>
                                             <TableCell align="center">Schedule</TableCell>
                                             <TableCell align="center">Location</TableCell>
+                                            <TableCell align="center">Public or Private</TableCell>
                                             <TableCell align="center">Read List</TableCell>
                                             <TableCell align="center">Recommendation</TableCell>
                                             <TableCell align="center">Details</TableCell>
@@ -386,7 +388,7 @@ export default function Club() {
                                     <TableBody>
                                         {clubs.length === 0 ? (
                                             <TableRow>
-                                                <TableCell colSpan={8} align="center">
+                                                <TableCell colSpan={9} align="center">
                                                     <Typography variant="body2" color="text.secondary">
                                                         No clubs available yet.
                                                     </Typography>
@@ -400,6 +402,9 @@ export default function Club() {
                                                     <TableCell align="center">{club.description}</TableCell>
                                                     <TableCell align="center">{club.meetingSchedule}</TableCell>
                                                     <TableCell align="center">{club.location}</TableCell>
+                                                    <TableCell align="center">
+                                                        {club.isPrivate ? 'Private' : 'Public'}
+                                                    </TableCell>
                                                     <TableCell align="center">
                                                         <Button
                                                             variant="contained"

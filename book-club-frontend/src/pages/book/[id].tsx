@@ -54,6 +54,7 @@ interface BookClub {
     description: string;
     location: string;
     meetingSchedule: string;
+    isPrivate?: boolean;
 }
 
 const addBookToReadingList = async (bookData: BookData) => {

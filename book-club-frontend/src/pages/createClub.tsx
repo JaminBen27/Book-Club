@@ -7,6 +7,10 @@ import {
   Typography,
   Autocomplete,
   CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import dynamic from "next/dynamic";
 import "leaflet/dist/leaflet.css";
@@ -28,6 +32,7 @@ export default function CreateClubPage() {
   const [location, setLocation] = useState("");
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
   const [meetingSchedule, setMeetingSchedule] = useState("");
+  const [isPrivate, setIsPrivate] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
 
@@ -46,6 +51,7 @@ export default function CreateClubPage() {
       description,
       location,
       meetingSchedule,
+      isPrivate,
     };
     console.log("Sending payload:", clubPayload);
 
@@ -60,6 +66,29 @@ export default function CreateClubPage() {
       if (!response.ok) {
         const message = await response.text();
         throw new Error(message || `Failed to create club (${response.status})`);
+      }
+
+      // Get the created club data from the response
+      const clubData = await response.json().catch(() => null);
+      const clubId = clubData?.id || clubData?.groupId || clubData?.clubId;
+
+      // Automatically add the creator to the club
+      if (storedUsername && clubId) {
+        try {
+          const joinResponse = await fetch(`${API_BASE_URL}/api/groupLog/join`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: storedUsername, groupId: clubId }),
+          });
+
+          if (!joinResponse.ok && joinResponse.status !== 409) {
+            // 409 means already a member, which is fine
+            console.warn("Failed to automatically add creator to club, but club was created successfully");
+          }
+        } catch (joinErr) {
+          console.error("Error adding creator to club:", joinErr);
+          // Don't fail the entire creation if joining fails
+        }
       }
 
       alert("Book club created successfully!");
@@ -149,6 +178,18 @@ export default function CreateClubPage() {
               onChange={(e) => setMeetingSchedule(e.target.value)}
               required
             />
+
+            <FormControl fullWidth required>
+              <InputLabel>Public or Private</InputLabel>
+              <Select
+                value={isPrivate ? "private" : "public"}
+                label="Public or Private"
+                onChange={(e) => setIsPrivate(e.target.value === "private")}
+              >
+                <MenuItem value="public">Public</MenuItem>
+                <MenuItem value="private">Private</MenuItem>
+              </Select>
+            </FormControl>
 
             <Button type="submit" variant="contained" color="primary">
               Create Club

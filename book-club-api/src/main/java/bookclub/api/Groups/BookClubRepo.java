@@ -21,8 +21,9 @@ public interface BookClubRepo extends JpaRepository<BookClub, Long>, JpaSpecific
     @Query("SELECT b FROM BookClub b WHERE " +
             "(:query IS NULL OR LOWER(b.name) LIKE LOWER(CONCAT('%', :query, '%')) " +
             "OR LOWER(b.description) LIKE LOWER(CONCAT('%', :query, '%')) " +
-            "OR LOWER(b.meetingSchedule) LIKE LOWER(CONCAT('%', :query, '%'))) AND "+
-            "(:location IS NULL OR LOWER(b.location) = LOWER(:location))")
+            "OR LOWER(b.meetingSchedule) LIKE LOWER(CONCAT('%', :query, '%'))) "+
+            "AND (:location IS NULL OR LOWER(b.location) = LOWER(:location))" +
+            "OR (:isPrivate IS NULL OR b.isPrivate = :isPrivate)")
     List<BookClub> searchClubs(@Param("query") String query, @Param("location") String location);
 
 }

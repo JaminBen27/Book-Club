@@ -15,6 +15,7 @@ export interface BookClub {
     description: string;
     location: string;
     meetingSchedule: string;
+    isPrivate?: boolean;
 }
 
 export interface ClubSearchResponse {

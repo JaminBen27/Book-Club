@@ -31,6 +31,7 @@ interface BookClub {
     description: string;
     location: string;
     meetingSchedule: string;
+    isPrivate?: boolean;
 }
 
 interface Message {

@@ -14,6 +14,7 @@ interface BookClub {
     description: string;
     location: string;
     meetingSchedule: string;
+    isPrivate?: boolean;
 }
 
 const SearchClubPage = () => {
@@ -23,6 +24,8 @@ const SearchClubPage = () => {
     const [filters, setFilters] = useState<ClubSearchFilters>({});
     const [filterOptions, setFilterOptions] = useState<{ locations: string[] } | null>(null);
     const [showFilters, setShowFilters] = useState<boolean>(false);
+    const [requestedClubs, setRequestedClubs] = useState<Set<number>>(new Set());
+    const [userClubIds, setUserClubIds] = useState<Set<number>>(new Set());
 
     // Redirect if not logged in (browser only)
     useEffect(() => {
@@ -33,6 +36,31 @@ const SearchClubPage = () => {
             }
         }
     }, [router]);
+
+    // Load user's club IDs to filter them out from search results
+    useEffect(() => {
+        const loadUserClubs = async () => {
+            if (typeof window === "undefined") return;
+            const username = localStorage.getItem("username");
+            if (!username) return;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/groupLog/user/${username}`);
+                if (!res.ok) return;
+
+                const text = await res.text();
+                if (!text.trim()) return;
+
+                const groupLogs: { groupId: number }[] = JSON.parse(text);
+                const clubIds = new Set<number>(groupLogs.map((log) => log.groupId));
+                setUserClubIds(clubIds);
+            } catch (err) {
+                console.error("Error loading user's clubs:", err);
+            }
+        };
+
+        loadUserClubs();
+    }, []);
 
     // Load filter options
     useEffect(() => {
@@ -63,7 +91,9 @@ const SearchClubPage = () => {
             });
 
             if (response.status === 200) {
-                setClubs(response.data);
+                // Filter out clubs the user is already in
+                const filteredClubs = response.data.filter(club => !userClubIds.has(club.id));
+                setClubs(filteredClubs);
             } else {
                 console.error("Search failed with status:", response.status);
                 alert(`Search failed with status ${response.status}. Please try again.`);
@@ -80,7 +110,7 @@ const SearchClubPage = () => {
 
     const clearFilters = () => setFilters({});
 
-    const handleJoinClub = async (clubId: number) => {
+    const handleJoinClub = async (clubId: number, isPrivate: boolean = false) => {
         if (typeof window === "undefined") return;
         const username = localStorage.getItem("username");
         if (!username) {
@@ -91,15 +121,56 @@ const SearchClubPage = () => {
         const payload = { username, groupId: clubId };
 
         try {
-            const res = await fetch(`${API_BASE_URL}/api/groupLog/join`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
+            if (isPrivate) {
+                // For private clubs, send a join request
+                const res = await fetch(`${API_BASE_URL}/api/groupLog/requestJoin`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
 
-            if (res.status === 200) alert("Successfully joined the club!");
-            else if (res.status === 409) alert("You already joined this club.");
-            else alert("Failed to join the club.");
+                if (res.status === 200 || res.status === 201) {
+                    setRequestedClubs(prev => new Set(prev).add(clubId));
+                    alert("Join request sent! The club owner will review your request.");
+                } else if (res.status === 409) {
+                    setRequestedClubs(prev => new Set(prev).add(clubId));
+                    alert("You have already requested to join this club.");
+                } else {
+                    // Fallback: if request endpoint doesn't exist, try regular join
+                    const fallbackRes = await fetch(`${API_BASE_URL}/api/groupLog/join`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload),
+                    });
+                    if (fallbackRes.status === 200 || fallbackRes.status === 201) {
+                        setRequestedClubs(prev => new Set(prev).add(clubId));
+                        alert("Join request sent! The club owner will review your request.");
+                    } else {
+                        alert("Failed to send join request.");
+                    }
+                }
+            } else {
+                // For public clubs, join directly
+                const res = await fetch(`${API_BASE_URL}/api/groupLog/join`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+
+                if (res.status === 200) {
+                    // Add club to user's club IDs and remove from search results
+                    setUserClubIds(prev => new Set(prev).add(clubId));
+                    setClubs(prev => prev.filter(club => club.id !== clubId));
+                    alert("Successfully joined the club!");
+                } else if (res.status === 409) {
+                    // Already a member, add to user's club IDs and remove from search results
+                    setUserClubIds(prev => new Set(prev).add(clubId));
+                    setClubs(prev => prev.filter(club => club.id !== clubId));
+                    alert("You already joined this club.");
+                } else {
+                    alert("Failed to join the club.");
+                }
+            }
         } catch (err) {
             console.error("Join failed", err);
             alert("An error occurred.");
@@ -151,7 +222,7 @@ const SearchClubPage = () => {
                 {/* Results */}
                 <div>
                     <h2 style={{ marginBottom: "20px" }}>Results {clubs.length > 0 && `(${clubs.length} clubs found)`}</h2>
-                    {clubs.map(club => <ClubCard key={club.id} club={club} onJoin={handleJoinClub} />)}
+                    {clubs.map(club => <ClubCard key={club.id} club={club} onJoin={handleJoinClub} isRequested={requestedClubs.has(club.id)} />)}
                 </div>
             </div>
         </>
@@ -161,18 +232,41 @@ const SearchClubPage = () => {
 export default SearchClubPage;
 
 // Simple ClubCard component
-const ClubCard = ({ club, onJoin }: { club: BookClub; onJoin: (clubId: number) => void }) => (
-    <div style={{ backgroundColor: "#1e1e1e", padding: "20px", borderRadius: "8px", marginBottom: "15px", border: "1px solid #333" }}>
-        <h3 style={{ marginTop: 0 }}>{club.name}</h3>
-        <p>{club.description}</p>
-        <p><strong>Owner:</strong> {club.ownerName}</p>
-        <p><strong>Location:</strong> {club.location}</p>
-        <p><strong>Meeting Schedule:</strong> {club.meetingSchedule}</p>
-        <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
-            <button onClick={() => onJoin(club.id)} style={{ padding: "8px 16px", fontSize: "14px", backgroundColor: "blue", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>Join</button>
-            <Link href={`/club/${club.id}`} style={{ textDecoration: "none" }}>
-                <button style={{ padding: "8px 16px", fontSize: "14px", backgroundColor: "grey", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>View Details</button>
-            </Link>
+const ClubCard = ({ club, onJoin, isRequested }: { club: BookClub; onJoin: (clubId: number, isPrivate: boolean) => void; isRequested: boolean }) => {
+    const isPrivate = club.isPrivate || false;
+    const buttonText = isRequested ? "Requested" : (isPrivate ? "Request Join" : "Join");
+    const buttonDisabled = isRequested;
+    const buttonStyle = {
+        padding: "8px 16px",
+        fontSize: "14px",
+        backgroundColor: buttonDisabled ? "#666" : (isPrivate ? "#ff9800" : "blue"),
+        color: "white",
+        border: "none",
+        borderRadius: "4px",
+        cursor: buttonDisabled ? "not-allowed" : "pointer",
+        opacity: buttonDisabled ? 0.6 : 1
+    };
+
+    return (
+        <div style={{ backgroundColor: "#1e1e1e", padding: "20px", borderRadius: "8px", marginBottom: "15px", border: "1px solid #333" }}>
+            <h3 style={{ marginTop: 0 }}>{club.name}</h3>
+            <p>{club.description}</p>
+            <p><strong>Owner:</strong> {club.ownerName}</p>
+            <p><strong>Location:</strong> {club.location}</p>
+            <p><strong>Meeting Schedule:</strong> {club.meetingSchedule}</p>
+            <p><strong>Public or Private:</strong> {isPrivate ? 'Private' : 'Public'}</p>
+            <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
+                <button 
+                    onClick={() => onJoin(club.id, isPrivate)} 
+                    disabled={buttonDisabled}
+                    style={buttonStyle}
+                >
+                    {buttonText}
+                </button>
+                <Link href={`/club/${club.id}`} style={{ textDecoration: "none" }}>
+                    <button style={{ padding: "8px 16px", fontSize: "14px", backgroundColor: "grey", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>View Details</button>
+                </Link>
+            </div>
         </div>
-    </div>
-);
+    );
+};

@@ -1,6 +1,7 @@
 package bookclub.api.groupLog;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,6 +25,16 @@ public class GroupLogController {
         }
     }
 
+    @PostMapping("/requestJoin")
+    public ResponseEntity<?> requestJoin(@RequestBody JoinRequest request) {
+        try {
+            JoinRequestEntity result = service.createJoinRequest(request.getUsername(), request.getGroupId());
+            return ResponseEntity.status(HttpStatus.CREATED).body(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
+    }
+
     @GetMapping("/user/{username}")
     public ResponseEntity<List<GroupLog>> getGroupsForUser(@PathVariable String username) {
         return ResponseEntity.ok(service.getGroupsForUser(username));
@@ -32,5 +43,30 @@ public class GroupLogController {
     @GetMapping("/group/{groupId}")
     public ResponseEntity<List<GroupLog>> getUsersInGroup(@PathVariable Long groupId) {
         return ResponseEntity.ok(service.getUsersInGroup(groupId));
+    }
+
+    @GetMapping("/requests/owner/{ownerName}")
+    public ResponseEntity<List<JoinRequestEntity>> getPendingRequestsForOwner(@PathVariable String ownerName) {
+        return ResponseEntity.ok(service.getPendingRequestsForOwner(ownerName));
+    }
+
+    @PostMapping("/requests/{requestId}/approve")
+    public ResponseEntity<?> approveRequest(@PathVariable Long requestId) {
+        try {
+            GroupLog result = service.approveJoinRequest(requestId);
+            return ResponseEntity.ok(result);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PostMapping("/requests/{requestId}/reject")
+    public ResponseEntity<?> rejectRequest(@PathVariable Long requestId) {
+        try {
+            service.rejectJoinRequest(requestId);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }
