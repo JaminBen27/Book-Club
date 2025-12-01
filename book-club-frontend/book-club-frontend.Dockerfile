@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile
 # Copy everything else including env
 COPY . .
 
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+ENV NEXT_PUBLIC_API_URL="http://35.202.91.206:3000" \
     NEXT_TELEMETRY_DISABLED=1
 
 # Build Next.js for production (bakes env in)
