@@ -21,34 +21,4 @@ jobs:
       - name: Deploy all services
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
-
-      - name: Wait and check container health
-        run: |
-          echo "=== Waiting 60 seconds for services to start ==="
-          sleep 60
-          echo ""
-          echo "=== Container Status ==="
-          docker ps -a
-          echo ""
-          echo "=== Frontend Health Check ==="
-          curl -I http://localhost:3000 || echo "Frontend not responding"
-          echo ""
-          echo "=== Backend Health Check ==="
-          curl -I http://localhost:8080 || echo "Backend not responding"
-          echo ""
-          echo "=== FRONTEND LOGS (last 100 lines) ==="
-          docker compose -f docker/ci.docker-compose.yml logs frontend --tail 100
-          echo ""
-          echo "=== BACKEND LOGS (last 100 lines) ==="
-          docker compose -f docker/ci.docker-compose.yml logs api --tail 100
-          echo ""
-          echo "=== DATABASE LOGS (last 50 lines) ==="
-          docker compose -f docker/ci.docker-compose.yml logs db --tail 50
-      - name: Check backend logs
-        run: |
-          echo "=== FULL BACKEND LOGS ==="
-          docker compose -f docker/ci.docker-compose.yml logs api
-          echo ""
-          echo "=== Check if Java process is running ==="
-          docker compose -f docker/ci.docker-compose.yml exec -T api ps aux
         
