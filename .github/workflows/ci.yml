@@ -14,10 +14,10 @@ jobs:
 
       - name: Stop all existing containers
         run: |
-          docker-compose -f docker/ci.docker-compose.yml down --remove-orphans || true
+          docker compose -f docker/ci.docker-compose.yml down --remove-orphans || true
           docker stop $(docker ps -aq) 2>/dev/null || true
           docker rm $(docker ps -aq) 2>/dev/null || true
 
       - name: Deploy all services
         run: |
-          docker-compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
+          docker compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
