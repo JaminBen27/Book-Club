@@ -22,15 +22,25 @@ jobs:
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
 
-      - name: Open firewall ports
+      - name: Wait and check container health
         run: |
-          gcloud compute firewall-rules create allow-book-club-ports \
-            --allow tcp:3000,tcp:8080 \
-            --source-ranges 0.0.0.0/0 \
-            --description "Allow access to book club app" \
-            || echo "Firewall rule creation failed or already exists"
-
-      - name: Verify firewall rules
-        run: |
-          echo "=== Listing firewall rules ==="
-          gcloud compute firewall-rules list --filter="name~book-club" || echo "Cannot list firewall rules"
+          echo "=== Waiting 30 seconds for services to start ==="
+          sleep 30
+          echo ""
+          echo "=== Container Status ==="
+          docker ps -a
+          echo ""
+          echo "=== Frontend Health Check ==="
+          curl -I http://localhost:3000 || echo "Frontend not responding"
+          echo ""
+          echo "=== Backend Health Check ==="
+          curl -I http://localhost:8080 || echo "Backend not responding"
+          echo ""
+          echo "=== FRONTEND LOGS (last 100 lines) ==="
+          docker compose -f docker/ci.docker-compose.yml logs frontend --tail 100
+          echo ""
+          echo "=== BACKEND LOGS (last 100 lines) ==="
+          docker compose -f docker/ci.docker-compose.yml logs api --tail 100
+          echo ""
+          echo "=== DATABASE LOGS (last 50 lines) ==="
+          docker compose -f docker/ci.docker-compose.yml logs db --tail 50
