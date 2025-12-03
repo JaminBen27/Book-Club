@@ -7,7 +7,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"})
+@CrossOrigin(origins = {"http://35.202.91.206:3000", "http://localhost:3000"})
 public class BookController {
     final BookService bookService = new BookService();
 

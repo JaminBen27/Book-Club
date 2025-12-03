@@ -11,6 +11,5 @@ public class Friends {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    private String user;
-    private List<String> friends;
+    private String username;
 }
