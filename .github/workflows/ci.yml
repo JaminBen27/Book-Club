@@ -25,13 +25,13 @@ jobs:
       - name: Check container status
         run: |
           echo "=== Running Containers ==="
-          docker ps
+          docker ps -a
           echo ""
-          echo "=== Container Logs - Frontend ==="
-          docker logs frontend --tail 50
+          echo "=== Frontend Logs ==="
+          docker compose -f docker/ci.docker-compose.yml logs frontend --tail 50
           echo ""
-          echo "=== Container Logs - Backend ==="
-          docker logs backend --tail 50
+          echo "=== Backend Logs ==="
+          docker compose -f docker/ci.docker-compose.yml logs api --tail 50
           echo ""
-          echo "=== Container Logs - Database ==="
-          docker logs db --tail 50
+          echo "=== Database Logs ==="
+          docker compose -f docker/ci.docker-compose.yml logs db --tail 50
