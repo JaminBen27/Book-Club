@@ -28,4 +28,9 @@ jobs:
             --allow tcp:3000,tcp:8080 \
             --source-ranges 0.0.0.0/0 \
             --description "Allow access to book club app" \
-            || echo "Firewall rule might already exist or insufficient permissions"
+            || echo "Firewall rule creation failed or already exists"
+
+      - name: Verify firewall rules
+        run: |
+          echo "=== Listing firewall rules ==="
+          gcloud compute firewall-rules list --filter="name~book-club" || echo "Cannot list firewall rules"
