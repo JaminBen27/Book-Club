@@ -44,3 +44,11 @@ jobs:
           echo ""
           echo "=== DATABASE LOGS (last 50 lines) ==="
           docker compose -f docker/ci.docker-compose.yml logs db --tail 50
+      - name: Check backend logs
+        run: |
+          echo "=== FULL BACKEND LOGS ==="
+          docker compose -f docker/ci.docker-compose.yml logs api
+          echo ""
+          echo "=== Check if Java process is running ==="
+          docker compose -f docker/ci.docker-compose.yml exec -T api ps aux
+        
