@@ -18,7 +18,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 async function loginUser(username: string, password: string) {
     try {
-        const response = await fetch(`http://http://136.111.29.216:3000/users/authenticate`, {
+        const response = await fetch(`${API_BASE_URL}/users/authenticate`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ username, password }),

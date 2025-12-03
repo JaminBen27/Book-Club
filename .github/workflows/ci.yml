@@ -12,26 +12,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Build Backend Docker Image
+      - name: Stop all existing containers
         run: |
-          cd book-club-api
-          docker build -f book-club-api.Dockerfile -t backend:latest .
-          cd ..
+          docker-compose -f docker/ci.docker-compose.yml down --remove-orphans || true
+          docker stop $(docker ps -aq) 2>/dev/null || true
+          docker rm $(docker ps -aq) 2>/dev/null || true
 
-      - name: Build Frontend Docker Image
+      - name: Deploy all services
         run: |
-          cd book-club-frontend
-          docker build -f book-club-frontend.Dockerfile -t frontend:latest .
-          cd ..
-
-      - name: Stop old containers if exist
-        run: |
-          docker stop backend || true
-          docker stop frontend || true
-          docker rm backend || true
-          docker rm frontend || true
-
-      - name: Run new containers
-        run: |
-          docker run -d -p 8080:8080 --name backend backend:latest
-          docker run -d -p 3000:3000 --name frontend frontend:latest
+          docker-compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
