@@ -21,3 +21,17 @@ jobs:
       - name: Deploy all services
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
+
+      - name: Check container status
+        run: |
+          echo "=== Running Containers ==="
+          docker ps
+          echo ""
+          echo "=== Container Logs - Frontend ==="
+          docker logs frontend --tail 50
+          echo ""
+          echo "=== Container Logs - Backend ==="
+          docker logs backend --tail 50
+          echo ""
+          echo "=== Container Logs - Database ==="
+          docker logs db --tail 50
