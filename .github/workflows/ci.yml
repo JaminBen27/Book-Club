@@ -22,16 +22,10 @@ jobs:
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
 
-      - name: Check container status
+      - name: Open firewall ports
         run: |
-          echo "=== Running Containers ==="
-          docker ps -a
-          echo ""
-          echo "=== Frontend Logs ==="
-          docker compose -f docker/ci.docker-compose.yml logs frontend --tail 50
-          echo ""
-          echo "=== Backend Logs ==="
-          docker compose -f docker/ci.docker-compose.yml logs api --tail 50
-          echo ""
-          echo "=== Database Logs ==="
-          docker compose -f docker/ci.docker-compose.yml logs db --tail 50
+          gcloud compute firewall-rules create allow-book-club-ports \
+            --allow tcp:3000,tcp:8080 \
+            --source-ranges 0.0.0.0/0 \
+            --description "Allow access to book club app" \
+            || echo "Firewall rule might already exist or insufficient permissions"
