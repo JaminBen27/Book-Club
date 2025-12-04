@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/users")
-@CrossOrigin(origins = {"http://35.202.91.206:3000", "http://localhost:3000"}) // allow frontend
+@CrossOrigin(origins = {"http://136.111.29.216:3000", "http://localhost:3000"}) // allow frontend
 @RequiredArgsConstructor
 public class AuthenticationController {
     @GetMapping("/ping")

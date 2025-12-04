@@ -12,7 +12,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/invitations")
-@CrossOrigin(origins = {"http://35.202.91.206:3000", "http://localhost:3000"})
+@CrossOrigin(origins = {"http://136.111.29.216:3000", "http://localhost:3000"})
 public class InviteController {
 
     @Autowired

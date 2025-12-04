@@ -8,10 +8,10 @@ services:
       context: ../book-club-frontend
       dockerfile: ../book-club-frontend/book-club-frontend.Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: http://35.202.91.206:8080
+        NEXT_PUBLIC_API_URL: http://136.111.29.216:8080
     restart: always
     environment:
-      NEXT_PUBLIC_API_URL: http://35.202.91.206:8080
+      NEXT_PUBLIC_API_URL: http://136.111.29.216:8080
     ports:
       - '3000:3000'
     depends_on:
