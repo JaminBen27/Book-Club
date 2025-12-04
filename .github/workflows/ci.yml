@@ -31,4 +31,17 @@ jobs:
           echo ""
           echo "=== Backend container logs ==="
           docker compose -f docker/ci.docker-compose.yml logs api --tail 100
+      - name: Debug backend issue
+        run: |
+          echo "=== Container Status ==="
+          docker ps -a
+          echo ""
+          echo "=== Full Backend Logs ==="
+          docker compose -f docker/ci.docker-compose.yml logs api
+          echo ""
+          echo "=== Check if backend container is running ==="
+          docker inspect docker-api-1 --format='{{.State.Status}}' || echo "Container doesn't exist"
+          echo ""
+          echo "=== Check backend container restart count ==="
+          docker inspect docker-api-1 --format='{{.RestartCount}}' || echo "Container doesn't exist"
         
