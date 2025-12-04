@@ -21,4 +21,14 @@ jobs:
       - name: Deploy all services
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
+      - name: Test backend availability
+        run: |
+          echo "=== Testing backend locally ==="
+          curl -I http://localhost:8080/actuator/health || echo "Backend not responding on localhost"
+          echo ""
+          echo "=== Testing backend externally ==="
+          curl -I http://136.111.29.216:8080/actuator/health || echo "Backend not accessible externally"
+          echo ""
+          echo "=== Backend container logs ==="
+          docker compose -f docker/ci.docker-compose.yml logs api --tail 100
         
