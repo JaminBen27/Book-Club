@@ -22,7 +22,10 @@ jobs:
         run: |
           docker compose -f docker/ci.docker-compose.yml up -d --build --force-recreate
       - name: Test backend availability
+
         run: |
+          echo "=== Waiting for services to start ==="
+          sleep 60
           echo "=== Testing backend locally ==="
           curl -I http://localhost:8080/actuator/health || echo "Backend not responding on localhost"
           echo ""
