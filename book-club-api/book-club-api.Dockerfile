@@ -23,5 +23,8 @@ WORKDIR /app
 # Copy only the JAR file
 COPY --from=build /build/build/libs/*.jar app.jar
 
+# Expose port
+EXPOSE 8080
+
 # Run the app
 ENTRYPOINT exec java $JAVA_OPTS -jar app.jar
