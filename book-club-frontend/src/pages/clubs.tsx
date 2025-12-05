@@ -377,7 +377,7 @@ export default function Club() {
                     <Card sx={{ width: 1000 }} elevation={4}>
                         <CardContent>
                             <Typography variant="h5" align="center" sx={{ marginBottom: 2 }}>
-                                My Book Club
+                                My Book Clubs
                             </Typography>
                             <TableContainer component={Paper}>
                                 <Table sx={{ minWidth: 850 }} aria-label="clubs table">
