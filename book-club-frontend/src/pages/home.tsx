@@ -36,6 +36,14 @@ export default function HomePage() {
         localStorage.removeItem("username");
         router.push("/login");
     }
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
     // Page content
     return (
         <>

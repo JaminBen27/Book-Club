@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import {
@@ -206,6 +206,14 @@ export default function CreateAccount() {
             showSnackbar("An error occurred. Please try again later.");
         }
     };
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
 
 
 

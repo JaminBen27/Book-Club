@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {useEffect, useState} from "react";
 import { useRouter } from "next/router";
 import {
     Box,
@@ -192,6 +192,14 @@ export default function RecommendationPage() {
     } else {
         genre = [];
     }
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
 
     // Get remaining recommendations count
     const remainingCount = getStoredRecommendations().length;

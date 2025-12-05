@@ -59,6 +59,14 @@ export default function SearchResults() {
 
         fetchResults();
     }, [query]);
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
 
     return (
         <>

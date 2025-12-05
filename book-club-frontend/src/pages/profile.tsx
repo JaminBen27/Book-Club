@@ -53,6 +53,7 @@ export default function Profile() {
     const [lastName, setLastName] = useState<String | null>(null);
     const [bio, setBio] = useState<string | null>(null);
 
+
     useEffect(() => {
         setUsername(localStorage.getItem("username"));
         setFirstName(localStorage.getItem("firstName"));
@@ -78,10 +79,16 @@ export default function Profile() {
                 setLoading(false);
             }
         };
-
         fetchResults();
     }, []);
-
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
 
     return (
         <>

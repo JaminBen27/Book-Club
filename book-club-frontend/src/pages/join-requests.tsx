@@ -43,6 +43,14 @@ const JoinRequestsPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string>("");
 
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
     // Redirect if not logged in
     useEffect(() => {
         if (typeof window !== "undefined") {

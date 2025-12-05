@@ -103,6 +103,14 @@ const SearchClubPage = () => {
             alert(`Search error: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
     };
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
 
     const handleFilterChange = (key: keyof ClubSearchFilters, value: string | undefined) => {
         setFilters(prev => ({ ...prev, [key]: value }));

@@ -46,7 +46,14 @@ export default function EditProfilePage() {
   });
   const [avatarPreview, setAvatarPreview] = useState<string | null>("/placeholder.png");
   const [saving, setSaving] = useState(false);
-
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        router.push("/login");
+      }
+    }
+  }, [router]);
   // Load localStorage values on client-side only
   useEffect(() => {
     if (typeof window !== "undefined") {

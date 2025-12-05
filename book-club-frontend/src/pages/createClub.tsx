@@ -35,7 +35,14 @@ export default function CreateClubPage() {
   const [isPrivate, setIsPrivate] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
-
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        router.push("/login");
+      }
+    }
+  }, [router]);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 

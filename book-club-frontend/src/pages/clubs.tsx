@@ -87,6 +87,7 @@ interface Book {
     username?: string; // Username who added it
 }
 
+
 async function getRecommendation(books: any[]): Promise<Book[]> {
     const requestBody = {
         books: books.map(b => ({
@@ -276,6 +277,14 @@ export default function Club() {
             setLoadingRecommendation(false);
         }
     };
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
 
     const handleViewBook = () => {
         if (recommendation) {

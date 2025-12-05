@@ -72,6 +72,14 @@ const InvitationsPage = () => {
     const [selectedClubId, setSelectedClubId] = useState<number | "">("");
     const [inviteMessage, setInviteMessage] = useState("");
 
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
     // Redirect if not logged in
     useEffect(() => {
         if (typeof window !== "undefined") {
