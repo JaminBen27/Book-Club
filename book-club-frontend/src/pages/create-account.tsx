@@ -206,14 +206,6 @@ export default function CreateAccount() {
             showSnackbar("An error occurred. Please try again later.");
         }
     };
-    useEffect(() => {
-        if (typeof window !== "undefined") {
-            const token = localStorage.getItem("token");
-            if (!token) {
-                router.push("/login");
-            }
-        }
-    }, [router]);
 
 
 
