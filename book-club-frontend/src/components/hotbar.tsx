@@ -18,6 +18,7 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { HomeRounded, GroupsRounded, PersonAddRounded } from '@mui/icons-material';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
@@ -25,6 +26,8 @@ import { searchService } from "@/services/searchService";
 import Link from 'next/link';
 import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded';
 import { Badge, Tooltip, Divider } from '@mui/material';
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 const Search = styled('div')(({ theme }) => ({
     position: 'relative',
@@ -36,7 +39,7 @@ const Search = styled('div')(({ theme }) => ({
     marginLeft: 0,
     width: '100%',
     [theme.breakpoints.up('sm')]: {
-        width: '50%', // adjust width as desired
+        width: '50%',
     },
 }));
 
@@ -54,7 +57,6 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     color: 'inherit',
     '& .MuiInputBase-input': {
         padding: theme.spacing(1, 1, 1, 0),
-        // add space for the search icon
         paddingLeft: `calc(1em + ${theme.spacing(4)})`,
         transition: theme.transitions.create('width'),
         width: '100%',
@@ -65,11 +67,19 @@ interface Book {
     key: string;
     title: string;
     author: string;
-    coverid: string; // example: https://covers.openlibrary.org/b/id/8153054-M.jpg
+    coverid: string;
+}
+
+interface Notification {
+    id: number;
+    username: string;
+    message: string;
+    status: number; // 0: unread, 1: read, 2: deleted
+    createdAt: string;
+    updatedAt: string;
 }
 
 export default function Hotbar() {
-
     const [query, setquery] = useState<string>("");
     const [book, setBooks] = useState<Book[]>([]);
     const router = useRouter();
@@ -79,6 +89,12 @@ export default function Hotbar() {
     const handleMenuOpen = (e: React.MouseEvent<HTMLElement>) => setMenuAnchor(e.currentTarget);
     const handleMenuClose = () => setMenuAnchor(null);
 
+    // NOTIFICATIONS
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [unreadCount, setUnreadCount] = useState(0);
+    const [notifAnchor, setNotifAnchor] = useState<null | HTMLElement>(null);
+    const notifOpen = Boolean(notifAnchor);
+
     const handleKeyDown = async (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === "Enter") {
             await handleSearch();
@@ -86,8 +102,6 @@ export default function Hotbar() {
     };
 
     const handleSearch = async () => {
-
-        // Check if query is empty
         if (!query || query.trim() === '') {
             alert('Please enter a search query');
             return;
@@ -104,69 +118,142 @@ export default function Hotbar() {
         router.push(`/search-results?query=${encodeURIComponent(query)}`);
     };
 
-    // NOTIFICATIONS //
-    type Notification = {
-        id: string;
-        text: string;
-        href?: string;
-        createdAt?: string; // ISO string
-        read?: boolean;
-    };
-      
-    const [notifications, setNotifications] = useState<Notification[]>([]);
-    const [notifAnchor, setNotifAnchor] = useState<null | HTMLElement>(null);
-    const notifOpen = Boolean(notifAnchor);
-      
-      // Load notifications from localStorage (or bootstrap mocks)
-    useEffect(() => {
+    // Fetch notifications from API
+    const fetchNotifications = async () => {
+        const storedUsername = localStorage.getItem("username");
+        if (!storedUsername) return;
+
         try {
-          const raw = localStorage.getItem("notifications");
-          if (raw) {
-            const parsed = JSON.parse(raw) as Notification[];
-            setNotifications(Array.isArray(parsed) ? parsed : []);
-          } else {
-            // simple bootstrap demo items
-            const demo: Notification[] = [
-              { id: "1", text: "Welcome to Word Up!", createdAt: new Date().toISOString(), read: false },
-              { id: "2", text: "Dune was added to your reading list", createdAt: new Date().toISOString(), read: false },
-              { id: "3", text: "New message in Group 1", createdAt: new Date().toISOString(), read: true },
-            ];
-            setNotifications(demo);
-            localStorage.setItem("notifications", JSON.stringify(demo));
-          }
-        } catch {
-          setNotifications([]);
+            // Get unread count
+            const countRes = await fetch(
+                `${API_BASE_URL}/api/notifications/${storedUsername}/count`
+            );
+            if (countRes.ok) {
+                const countData = await countRes.json();
+                setUnreadCount(countData.count || 0);
+            }
+
+            // Get all notifications (excluding deleted)
+            const res = await fetch(
+                `${API_BASE_URL}/api/notifications/${storedUsername}`
+            );
+            if (res.ok) {
+                const data = await res.json();
+                setNotifications(data);
+            }
+        } catch (err) {
+            console.error("Error fetching notifications:", err);
         }
+    };
+
+    // Load notifications on mount and poll every 30 seconds
+    useEffect(() => {
+        fetchNotifications();
+
+        const interval = setInterval(fetchNotifications, 30000); // Poll every 30 seconds
+        return () => clearInterval(interval);
     }, []);
-      
-    const unreadCount = notifications.reduce((n, it) => n + (it.read ? 0 : 1), 0);
-      
-    const openNotifMenu = (e: React.MouseEvent<HTMLElement>) => setNotifAnchor(e.currentTarget);
-    const closeNotifMenu = () => setNotifAnchor(null);
-      
-    const persist = (items: Notification[]) => {
-        setNotifications(items);
+
+    const openNotifMenu = (e: React.MouseEvent<HTMLElement>) => {
+        setNotifAnchor(e.currentTarget);
+    };
+
+    const closeNotifMenu = () => {
+        setNotifAnchor(null);
+    };
+
+    const handleMarkAsRead = async (notificationId: number) => {
         try {
-          localStorage.setItem("notifications", JSON.stringify(items));
-        } catch {}
+            const res = await fetch(`${API_BASE_URL}/api/notifications/${notificationId}/read`, {
+                method: "PUT",
+            });
+
+            if (res.ok) {
+                // Update local state
+                setNotifications(prev =>
+                    prev.map(n => n.id === notificationId ? { ...n, status: 1 } : n)
+                );
+                setUnreadCount(prev => Math.max(0, prev - 1));
+            }
+        } catch (err) {
+            console.error("Error marking notification as read:", err);
+        }
     };
-      
-    const onMarkAllRead = () => {
-        const next = notifications.map(n => ({ ...n, read: true }));
-        persist(next);
+
+    const handleDeleteNotification = async (notificationId: number, event: React.MouseEvent) => {
+        event.stopPropagation(); // Prevent triggering the menu item click
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/notifications/${notificationId}`, {
+                method: "DELETE",
+            });
+
+            if (res.ok) {
+                // Remove from local state
+                setNotifications(prev => prev.filter(n => n.id !== notificationId));
+
+                // Update unread count if the deleted notification was unread
+                const deletedNotif = notifications.find(n => n.id === notificationId);
+                if (deletedNotif?.status === 0) {
+                    setUnreadCount(prev => Math.max(0, prev - 1));
+                }
+            }
+        } catch (err) {
+            console.error("Error deleting notification:", err);
+        }
     };
-      
-    const onClearAll = () => {
-        persist([]);
+
+    const onMarkAllRead = async () => {
+        const storedUsername = localStorage.getItem("username");
+        if (!storedUsername) return;
+
+        try {
+            const res = await fetch(
+                `${API_BASE_URL}/api/notifications/${storedUsername}/read-all`,
+                { method: "PUT" }
+            );
+
+            if (res.ok) {
+                // Update all notifications to read
+                setNotifications(prev => prev.map(n => ({ ...n, status: 1 })));
+                setUnreadCount(0);
+            }
+        } catch (err) {
+            console.error("Error marking all as read:", err);
+        }
     };
-      
-    const onClickNotification = (n: Notification) => {
-        // mark single read
-        const next = notifications.map(x => (x.id === n.id ? { ...x, read: true } : x));
-        persist(next);
-        // optional navigation if href present
-        if (n.href) router.push(n.href);
+
+    const onClearAll = async () => {
+        try {
+            // Delete all notifications one by one
+            await Promise.all(
+                notifications.map(n =>
+                    fetch(`${API_BASE_URL}/api/notifications/${n.id}`, {
+                        method: "DELETE",
+                    })
+                )
+            );
+
+            setNotifications([]);
+            setUnreadCount(0);
+        } catch (err) {
+            console.error("Error clearing all notifications:", err);
+        }
+    };
+
+    const onClickNotification = async (n: Notification) => {
+        // Mark as read if unread
+        if (n.status === 0) {
+            await handleMarkAsRead(n.id);
+        }
+
         closeNotifMenu();
+
+        // Optional: Add navigation logic based on notification content
+        // For example, if notification is about an invitation:
+        // if (n.message.includes("invited you")) {
+        //     router.push("/invitations");
+        // }
     };
 
     return (
@@ -222,7 +309,6 @@ export default function Hotbar() {
                                 <ListItemText primary="Join Requests" />
                             </MenuItem>
                         </Menu>
-
                     </Box>
 
                     <Box
@@ -233,7 +319,6 @@ export default function Hotbar() {
                             maxWidth: 600,
                             mx: 'auto',
                         }}
-
                     >
                         <Search>
                             <SearchIconWrapper>
@@ -273,7 +358,7 @@ export default function Hotbar() {
                             onClose={closeNotifMenu}
                             anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                             transformOrigin={{ vertical: "top", horizontal: "right" }}
-                            PaperProps={{ sx: { width: 320, maxWidth: '90vw' } }}
+                            PaperProps={{ sx: { width: 360, maxWidth: '90vw', maxHeight: 500 } }}
                         >
                             <Box sx={{ px: 2, py: 1 }}>
                                 <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
@@ -286,45 +371,69 @@ export default function Hotbar() {
 
                             <Divider />
 
-                            {notifications.length === 0 ? (
-                                <MenuItem disabled>
-                                    <ListItemText primary="No notifications" secondary="You're all caught up!" />
-                                </MenuItem>
-                            ) : (
-                                notifications.map((n) => (
-                                    <MenuItem 
-                                        key={n.id} 
-                                        onClick={() => onClickNotification(n)} 
-                                        dense 
-                                        sx={{ whiteSpace: "normal", alignItems: "flex-start" }}
-                                    >
+                            <Box sx={{ maxHeight: 350, overflowY: 'auto' }}>
+                                {notifications.length === 0 ? (
+                                    <MenuItem disabled>
                                         <ListItemText
-                                            primary={n.text}
-                                            secondary={
-                                                n.createdAt
-                                                ? new Date(n.createdAt).toLocaleString()
-                                                : undefined
-                                            }
-                                            primaryTypographyProps={{
-                                                sx: {
-                                                whiteSpace: "normal",
-                                                wordBreak: "break-word",
-                                                fontWeight: n.read ? 400 : 700
-                                                }
-                                            }}
-                                            secondaryTypographyProps={{
-                                                sx: { whiteSpace: "normal" }
-                                            }}
+                                            primary="No notifications"
+                                            secondary="You're all caught up!"
                                         />
                                     </MenuItem>
-                                ))
-                            )}
+                                ) : (
+                                    notifications.map((n) => (
+                                        <MenuItem
+                                            key={n.id}
+                                            onClick={() => onClickNotification(n)}
+                                            dense
+                                            sx={{
+                                                whiteSpace: "normal",
+                                                alignItems: "flex-start",
+                                                backgroundColor: n.status === 0 ? 'action.hover' : 'transparent',
+                                                '&:hover': {
+                                                    backgroundColor: n.status === 0
+                                                        ? 'action.selected'
+                                                        : 'action.hover',
+                                                },
+                                                display: 'flex',
+                                                justifyContent: 'space-between',
+                                                gap: 1,
+                                            }}
+                                        >
+                                            <ListItemText
+                                                primary={n.message}
+                                                secondary={new Date(n.createdAt).toLocaleString()}
+                                                primaryTypographyProps={{
+                                                    sx: {
+                                                        whiteSpace: "normal",
+                                                        wordBreak: "break-word",
+                                                        fontWeight: n.status === 0 ? 700 : 400,
+                                                    }
+                                                }}
+                                                secondaryTypographyProps={{
+                                                    sx: { whiteSpace: "normal", fontSize: '0.7rem' }
+                                                }}
+                                            />
+                                            <IconButton
+                                                size="small"
+                                                onClick={(e) => handleDeleteNotification(n.id, e)}
+                                                sx={{ flexShrink: 0 }}
+                                            >
+                                                <DeleteIcon fontSize="small" />
+                                            </IconButton>
+                                        </MenuItem>
+                                    ))
+                                )}
+                            </Box>
 
                             <Divider />
 
                             <Box sx={{ display: 'flex', gap: 1, px: 1, py: 0.5, justifyContent: 'flex-end' }}>
-                                <Button size="small" onClick={onMarkAllRead}>Mark all read</Button>
-                                <Button size="small" color="error" onClick={onClearAll}>Clear all</Button>
+                                <Button size="small" onClick={onMarkAllRead} disabled={unreadCount === 0}>
+                                    Mark all read
+                                </Button>
+                                <Button size="small" color="error" onClick={onClearAll} disabled={notifications.length === 0}>
+                                    Clear all
+                                </Button>
                             </Box>
                         </Menu>
 

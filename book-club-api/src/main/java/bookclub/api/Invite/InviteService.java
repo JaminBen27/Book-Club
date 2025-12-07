@@ -2,8 +2,11 @@ package bookclub.api.Invite;
 
 import bookclub.api.Groups.BookClub;
 import bookclub.api.Groups.BookClubRepo;
+import bookclub.api.notifcations.NotificationRequest;
+import bookclub.api.notifcations.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,11 +20,92 @@ public class InviteService {
     @Autowired
     private BookClubRepo bookClubRepo;
 
+    @Autowired
+    private NotificationService notificationService;
+
     /**
-     * Save an invitation
+     * Save an invitation and send notification to invitee
      */
+    @Transactional
     public Invitation saveInvitation(Invitation invitation) {
+        Invitation savedInvitation = invitationRepository.save(invitation);
+
+        // Get club name for the notification message
+        String clubName = getClubNameById(invitation.getClubId());
+
+        // Create notification for the invitee
+        String message = String.format("%s invited you to join '%s'",
+                invitation.getInviterUsername(),
+                clubName
+        );
+
+        NotificationRequest notificationRequest = new NotificationRequest(
+                invitation.getInviteeUsername(),
+                message
+        );
+
+        notificationService.createNotification(notificationRequest);
+
+        return savedInvitation;
+    }
+
+    /**
+     * Accept an invitation and notify the inviter
+     */
+    @Transactional
+    public Invitation acceptInvitation(Long invitationId) {
+        Optional<Invitation> invitationOpt = invitationRepository.findById(invitationId);
+
+        if (invitationOpt.isEmpty()) {
+            throw new RuntimeException("Invitation not found with id: " + invitationId);
+        }
+
+        Invitation invitation = invitationOpt.get();
+
+        invitation.setStatus(InviteStatus.ACCEPTED);
+        Invitation updatedInvitation = invitationRepository.save(invitation);
+
+        String clubName = getClubNameById(invitation.getClubId());
+
+        String message = String.format("%s accepted your invitation to join '%s'",
+                invitation.getInviteeUsername(),
+                clubName
+        );
+
+        NotificationRequest notificationRequest = new NotificationRequest(
+                invitation.getInviterUsername(),
+                message
+        );
+
+        notificationService.createNotification(notificationRequest);
+
+        return updatedInvitation;
+    }
+
+    /**
+     * Decline an invitation (optional - you might want to notify here too)
+     */
+    @Transactional
+    public Invitation declineInvitation(Long invitationId) {
+        Optional<Invitation> invitationOpt = invitationRepository.findById(invitationId);
+
+        if (invitationOpt.isEmpty()) {
+            throw new RuntimeException("Invitation not found with id: " + invitationId);
+        }
+
+        Invitation invitation = invitationOpt.get();
+        invitation.setStatus(InviteStatus.DECLINED);
+
+        String clubName = getClubNameById(invitation.getClubId());
+        String message = String.format("%s declined your invitation to join '%s'",
+                invitation.getInviteeUsername(), clubName);
+        NotificationRequest notificationRequest = new NotificationRequest(
+                invitation.getInviterUsername(), message);
+        notificationService.createNotification(notificationRequest);
+
         return invitationRepository.save(invitation);
+
+
     }
 
     /**
@@ -126,7 +210,7 @@ public class InviteService {
         if (invitationOpt.isEmpty()) {
             return Optional.empty();
         }
-        
+
         Invitation invitation = invitationOpt.get();
         String clubName = getClubNameById(invitation.getClubId());
         return Optional.of(new InvitationResponse(invitation, clubName));
@@ -141,4 +225,3 @@ public class InviteService {
                 .orElse("Unknown Club");
     }
 }
-

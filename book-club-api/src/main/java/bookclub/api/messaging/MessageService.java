@@ -1,6 +1,7 @@
 package bookclub.api.messaging;
 
 import bookclub.api.groupLog.GroupLogRepo;
+import bookclub.api.notifcations.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +13,7 @@ public class MessageService {
 
     private final MessageRepo messageRepo;
     private final GroupLogRepo groupLogRepo;
+    private final NotificationService notificationService;
 
     //sends message,
     public Message sendMessage(Long clubId, String senderUsername, String content) {
@@ -22,6 +24,7 @@ public class MessageService {
         }
 
         Message message = new Message(clubId, senderUsername, content.trim());
+
         return messageRepo.save(message);
     }
 

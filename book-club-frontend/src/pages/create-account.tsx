@@ -91,9 +91,11 @@ export default function CreateAccount() {
     });
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarMessage, setSnackbarMessage] = useState("");
+    const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "info" | "warning">("error");
 
-    const showSnackbar = (message: string) => {
+    const showSnackbar = (message: string, severity: "success" | "error" | "info" | "warning" = "error") => {
         setSnackbarMessage(message);
+        setSnackbarSeverity(severity);
         setSnackbarOpen(true);
     };
 
@@ -134,7 +136,7 @@ export default function CreateAccount() {
         const errors = validateUsername(username);
         setUsernameErrors(errors);
         if (errors.length > 0) {
-            showSnackbar(errors.join(". "));
+            showSnackbar(errors.join(". "), "success");
         }
     };
 
@@ -143,7 +145,7 @@ export default function CreateAccount() {
         const errors = validatePassword(password);
         setPasswordErrors(errors);
         if (errors.length > 0) {
-            showSnackbar(errors.join(". "));
+            showSnackbar(errors.join(". "), "success");
         }
     };
 
@@ -152,7 +154,7 @@ export default function CreateAccount() {
         const error = confirmPassword !== password ? "Passwords do not match" : "";
         setConfirmPasswordError(error);
         if (error) {
-            showSnackbar(error);
+            showSnackbar(error, "success");
         }
     };
 
@@ -173,63 +175,79 @@ export default function CreateAccount() {
         setConfirmPasswordError(confirmError);
 
         // If there are validation errors, don't submit
-        if (usernameErrs.length > 0 || passwordErrs.length > 0 || confirmError) {
-            const allErrors = [...usernameErrs, ...passwordErrs];
-            if (confirmError) allErrors.push(confirmError);
-            showSnackbar(allErrors.join(". "));
-            return;
+        if (
+          usernameErrs.length > 0 ||
+          passwordErrs.length > 0 ||
+          confirmError
+        ) {
+          const allErrors = [...usernameErrs, ...passwordErrs];
+          if (confirmError) allErrors.push(confirmError);
+          showSnackbar(allErrors.join(". "), "success");
+          return;
         }
 
         try {
-            const response = await fetch(`${API_BASE_URL}/users/register`, {
+            // Step 1: Register the user
+            const registerResponse = await fetch(`${API_BASE_URL}/users/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, password }),
             });
 
-            if (response.status === 500) {
-                showSnackbar("Invalid username");
+            if (registerResponse.status === 500) {
+                showSnackbar("Invalid username", "success");
                 return;
             }
 
-            if (!response.ok) {
-                const errorData = await response.json().catch(() => ({ message: 'Registration failed' }));
-                showSnackbar(errorData.message || `Registration failed (${response.status})`);
+            if (!registerResponse.ok) {
+                const errorData = await registerResponse.json().catch(() => ({ message: 'Registration failed' }));
+                showSnackbar(
+                  errorData.message ||
+                    `Registration failed (${registerResponse.status})`,
+                  "success",
+                );
                 return;
             }
 
-            const data = await response.json();
-            alert(`Account created for ${data.username || username}`);
-            try {
-                const response = await fetch(`${API_BASE_URL}/users/authenticate`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ username, password }),
-                });
+            const registerData = await registerResponse.json();
+            console.log("Registration successful:", registerData);
 
-                if (!response.ok) {
-                    // Try to get error message from response
-                    let errorMessage = 'Invalid username or password';
-                    try {
-                        const errorData = await response.json();
-                        errorMessage = errorData.message || errorMessage;
-                    } catch (e) {
-                        // If parsing JSON fails, use default message
-                    }
-                    return { success: false, error: errorMessage };
-                }
+            const loginResponse = await fetch(`${API_BASE_URL}/users/authenticate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password }),
+            });
 
-                const data = await response.json();
-                localStorage.setItem('token', data.token);
+            if (!loginResponse.ok) {
+                showSnackbar(
+                  "Account created! Please log in manually.",
+                  "success",
+                );
+                setTimeout(() => {
+                    router.push("/login");
+                }, 2000);
+                return;
+            }
+
+            const loginData = await loginResponse.json();
+
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('token', loginData.token);
                 localStorage.setItem('username', username);
-                router.push("/home")
-                return { success: true, data };
-            } catch (error) {
-                return { success: false, error: 'Network error. Please check your connection.' };
             }
+
+            showSnackbar(`Welcome ${username}!`, "success");
+
+            setTimeout(() => {
+                router.push("/home");
+            }, 1000);
+
         } catch (error) {
             console.error("Error during registration:", error);
-            showSnackbar("An error occurred. Please try again later.");
+            showSnackbar(
+              "An error occurred. Please try again later.",
+              "success",
+            );
         }
     };
 
@@ -397,7 +415,7 @@ export default function CreateAccount() {
                     onClose={handleSnackbarClose}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
                 >
-                    <Alert onClose={handleSnackbarClose} severity="error" sx={{ width: '100%' }}>
+                    <Alert onClose={handleSnackbarClose} severity={snackbarSeverity} sx={{ width: '100%' }}>
                         {snackbarMessage}
                     </Alert>
                 </Snackbar>

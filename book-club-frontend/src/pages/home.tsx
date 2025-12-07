@@ -111,6 +111,7 @@ export default function HomePage() {
     const handleLogout = ()=> {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
+        localStorage.clear();
         router.push("/login");
     }
 
@@ -340,8 +341,8 @@ export default function HomePage() {
 
 
                     <Stack alignItems="center" gap={2} sx={{ paddingTop: 15 }}>
-                        <Button 
-                            variant="contained" 
+                        <Button
+                            variant="contained"
                             color="success"
                             onClick={() => {
                                 console.log("Clubs button clicked");

@@ -125,10 +125,9 @@ public class InviteController {
             // Add user to the club
             try {
                 groupLogService.joinGroup(invitation.getInviteeUsername(), invitation.getClubId());
-                
-                // Update invitation status
-                invitation.setStatus(InviteStatus.ACCEPTED);
-                invitationService.saveInvitation(invitation);
+
+                // Call the service method that sends notifications
+                invitationService.acceptInvitation(invitationId);
 
                 return ResponseEntity.ok("Invitation accepted successfully");
             } catch (Exception e) {
@@ -163,9 +162,8 @@ public class InviteController {
                         .body("Invitation is not pending");
             }
 
-            // Update invitation status
-            invitation.setStatus(InviteStatus.DECLINED);
-            invitationService.saveInvitation(invitation);
+            // Call the service method (can add notification here if desired)
+            invitationService.declineInvitation(invitationId);
 
             return ResponseEntity.ok("Invitation declined successfully");
 
