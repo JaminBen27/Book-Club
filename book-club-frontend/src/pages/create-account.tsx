@@ -200,7 +200,33 @@ export default function CreateAccount() {
 
             const data = await response.json();
             alert(`Account created for ${data.username || username}`);
-            router.push("/login");
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/authenticate`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password }),
+                });
+
+                if (!response.ok) {
+                    // Try to get error message from response
+                    let errorMessage = 'Invalid username or password';
+                    try {
+                        const errorData = await response.json();
+                        errorMessage = errorData.message || errorMessage;
+                    } catch (e) {
+                        // If parsing JSON fails, use default message
+                    }
+                    return { success: false, error: errorMessage };
+                }
+
+                const data = await response.json();
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('username', username);
+                router.push("/home")
+                return { success: true, data };
+            } catch (error) {
+                return { success: false, error: 'Network error. Please check your connection.' };
+            }
         } catch (error) {
             console.error("Error during registration:", error);
             showSnackbar("An error occurred. Please try again later.");

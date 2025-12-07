@@ -73,12 +73,15 @@ export default function HomePage() {
     useEffect(() => {
         const storedUsername = localStorage.getItem("username");
         const storedFirstName = localStorage.getItem("firstName");
-        if (storedUsername) {
-            setUsername(storedUsername);
+        console.log(storedFirstName);
+        if (storedUsername != null && storedUsername.length> 1) {
+            setFirstName(storedUsername);
+            console.log(storedUsername);
         }
-        if (storedFirstName) {
+        if (storedFirstName !=null && storedFirstName.length > 1) {
             setFirstName(storedFirstName);
         }
+
     }, []);
 
     //-------------------------- READING LIST ----------------------------------------
