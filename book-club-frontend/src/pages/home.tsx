@@ -338,8 +338,6 @@ export default function HomePage() {
                             </Box>
                         </Box>
                     </Container>
-
-
                     <Stack alignItems="center" gap={2} sx={{ paddingTop: 15 }}>
                         <Button
                             variant="contained"
@@ -359,6 +357,11 @@ export default function HomePage() {
                         <Link href="/recommendation">
                             <Button variant="contained" color="success">
                                 Recommendation
+                            </Button>
+                        </Link>
+                        <Link href="/watson">
+                            <Button variant="contained" color="success">
+                                Ask Watson
                             </Button>
                         </Link>
 
