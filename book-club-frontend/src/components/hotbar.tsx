@@ -17,7 +17,6 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { HomeRounded, GroupsRounded, PersonAddRounded } from '@mui/icons-material';
 import { useEffect, useState } from "react";
@@ -274,14 +273,6 @@ export default function Hotbar() {
                             <MenuIcon />
                         </IconButton>
 
-                        <IconButton
-                            color="inherit"
-                            aria-label="go back"
-                            onClick={() => router.back()}
-                        >
-                            <ArrowBackIcon />
-                        </IconButton>
-
                         <Menu
                             id="hotbar-menu"
                             anchorEl={menuAnchor}
@@ -325,7 +316,7 @@ export default function Hotbar() {
                                 <SearchIcon />
                             </SearchIconWrapper>
                             <StyledInputBase
-                                placeholder="Search…"
+                                placeholder="Search Book..."
                                 onKeyDown={handleKeyDown}
                                 value={query}
                                 onChange={(e) => setquery(e.target.value)}

@@ -1,8 +1,10 @@
 package bookclub.api.messaging;
 
 import bookclub.api.groupLog.GroupLogRepo;
+import bookclub.api.notifcations.NotificationRequest;
 import bookclub.api.notifcations.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,7 +15,10 @@ public class MessageService {
 
     private final MessageRepo messageRepo;
     private final GroupLogRepo groupLogRepo;
-    private final NotificationService notificationService;
+
+    @Autowired
+    private NotificationService notificationService;
+
 
     //sends message,
     public Message sendMessage(Long clubId, String senderUsername, String content) {
