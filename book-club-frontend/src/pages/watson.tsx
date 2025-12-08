@@ -155,7 +155,6 @@ export default function Watson() {
         <Container maxWidth="lg">
           <Stack spacing={3}>
             <Grid container spacing={3}>
-              <Grid item xs={12} md={8}>
                 <Paper
                   elevation={6}
                   sx={{
@@ -163,7 +162,7 @@ export default function Watson() {
                     height: { xs: "60vh", md: "70vh" },
                     display: "flex",
                     flexDirection: "column",
-                    border: "1px solid rgba(144,202,249,0.12)"
+                    border: "1px solid rgba(144,202,249,0.12)",
                   }}
                 >
                   <Stack
@@ -209,7 +208,6 @@ export default function Watson() {
                     <div ref={chatEndRef} />
                   </Stack>
                 </Paper>
-              </Grid>
             </Grid>
 
             <Paper
