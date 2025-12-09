@@ -18,6 +18,7 @@ import {
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
 import Link from "next/link";
+import WatsonButton from "@/components/watson-button";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -181,6 +182,7 @@ export default function Profile() {
                     ))}
                 </Grid>
             </Container>
+            <WatsonButton />
         </>
     );
 }

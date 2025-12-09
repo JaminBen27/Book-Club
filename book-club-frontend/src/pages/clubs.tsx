@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import WatsonButton from "@/components/watson-button";
 
 import {
     Button,
@@ -561,6 +562,7 @@ export default function Club() {
                     </DialogActions>
                 </Dialog>
             </main>
+            <WatsonButton />
         </>
     );
 }

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import Hotbar from "@/components/hotbar";
+import WatsonButton from "@/components/watson-button";
 import {
     Button,
     Card,
@@ -346,6 +347,7 @@ const InvitationsPage = () => {
                     )}
                 </TabPanel>
             </Box>
+            <WatsonButton />
         </>
     );
 };

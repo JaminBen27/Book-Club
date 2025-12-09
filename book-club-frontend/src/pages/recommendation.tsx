@@ -14,6 +14,7 @@ import {
     Alert,
 } from "@mui/material";
 import Hotbar from "@/components/hotbar";
+import WatsonButton from "@/components/watson-button";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 console.log('API_BASE_URL:', API_BASE_URL);
@@ -320,6 +321,7 @@ export default function RecommendationPage() {
                     )}
                 </Stack>
             </Container>
+            <WatsonButton />
         </>
     );
 }
