@@ -60,7 +60,7 @@ export default function MapView({ coords, onSelectLocation, showSearch = true }:
 
   useEffect(() => {
     setLocalCoords(coords);
-  }, [coords?.lat, coords?.lon]);
+  }, [coords]);
 
   const hasCoords = Boolean(localCoords && !isNaN(localCoords.lat) && !isNaN(localCoords.lon));
 
@@ -91,7 +91,7 @@ export default function MapView({ coords, onSelectLocation, showSearch = true }:
       }));
       setOptions(normalized);
       setError(null);
-    } catch (err) {
+    } catch {
       setError("Autocomplete unavailable right now.");
       setOptions([]);
     } finally {
@@ -106,13 +106,15 @@ export default function MapView({ coords, onSelectLocation, showSearch = true }:
     return () => clearTimeout(id);
   }, [query, searchLocations]);
 
-  const handleSelect = (selection: LocSelect | null) => {
-    if (!selection) return;
+  const handleSelect = (selection: LocSelect | string | null) => {
+    if (!selection || typeof selection === "string") return;
     setLocalCoords(selection.coords);
     onSelectLocation?.(selection);
     setQuery(selection.label);
     setOptions([]);
   };
+
+  const markerCoords = hasCoords ? ([localCoords!.lat, localCoords!.lon] as [number, number]) : null;
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
@@ -164,7 +166,7 @@ export default function MapView({ coords, onSelectLocation, showSearch = true }:
         </div>
       )}
       <MapContainer
-        center={hasCoords ? ([localCoords!.lat, localCoords!.lon] as [number, number]) : fallbackCenter}
+        center={markerCoords ?? fallbackCenter}
         zoom={13}
         style={{ height: "100%", width: "100%", padding: 10 }}
       >
@@ -174,10 +176,10 @@ export default function MapView({ coords, onSelectLocation, showSearch = true }:
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        {hasCoords && (
+        {markerCoords && (
           <>
             <ChangeLoc coords={localCoords} />
-            <Marker position={[localCoords.lat, localCoords.lon]} icon={defaultIcon}>
+            <Marker position={markerCoords} icon={defaultIcon}>
               <Popup>Meeting Location</Popup>
             </Marker>
           </>

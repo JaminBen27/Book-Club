@@ -17,11 +17,6 @@ import "leaflet/dist/leaflet.css";
 import Hotbar from "@/components/hotbar";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
-interface BookOption {
-  id: number;
-  title: string;
-}
-
 interface LocationOption {
   label: string;
   coords: { lat: number; lon: number };
@@ -108,8 +103,9 @@ export default function CreateClubPage() {
 
       alert("Book club created successfully!");
       router.push("/clubs");
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "An unexpected error occurred.";
+      setError(message);
     }
   };
 
@@ -145,7 +141,7 @@ export default function CreateClubPage() {
       }));
       setLocationOptions(normalized);
       setLocationError(null);
-    } catch (err) {
+    } catch {
       setLocationError("Location autocomplete unavailable right now.");
       setLocationOptions([]);
     } finally {
