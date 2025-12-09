@@ -5,11 +5,27 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
+import markerIcon from "leaflet/dist/images/marker-icon.png";
+import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
 interface Coordinates {
     lat: number;
     lon: number;
 }
+
+const toUrl = (asset: string | { src: string }) =>
+  typeof asset === "string" ? asset : asset.src;
+
+const defaultIcon = L.icon({
+  iconRetinaUrl: toUrl(markerIcon2x),
+  iconUrl: toUrl(markerIcon),
+  shadowUrl: toUrl(markerShadow),
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+});
 
 function ChangeLoc({ coords }: { coords: Coordinates | null}) {
   const map = useMap();
@@ -22,7 +38,6 @@ function ChangeLoc({ coords }: { coords: Coordinates | null}) {
 }
 
 export default function MapView({ coords }: { coords: Coordinates | null}) {
-  const defaultLoc = [72.0, -74.0]; // fallback if no coords yet
   const hasCoords = coords && !isNaN(coords.lat) && !isNaN(coords.lon);
 
   return (
@@ -40,7 +55,7 @@ export default function MapView({ coords }: { coords: Coordinates | null}) {
       {hasCoords && (
         <>
           <ChangeLoc coords={coords} />
-          <Marker position={[coords.lat, coords.lon]}>
+          <Marker position={[coords.lat, coords.lon]} icon={defaultIcon}>
             <Popup>Meeting Location</Popup>
           </Marker>
         </>
