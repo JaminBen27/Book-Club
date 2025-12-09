@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Head from "next/head";
 import {
     Button,
@@ -25,7 +25,6 @@ async function loginUser(username: string, password: string) {
         });
 
         if (!response.ok) {
-            // Try to get error message from response
             let errorMessage = 'Invalid username or password';
             try {
                 const errorData = await response.json();
@@ -50,6 +49,9 @@ export default function Login() {
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarMessage, setSnackbarMessage] = useState("");
     const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">("error");
+
+    // Demo autofill hook
+    useDemoAutofill(setUsername, setPassword);
 
     const showSnackbar = (message: string, severity: "success" | "error" = "error") => {
         setSnackbarMessage(message);
@@ -77,7 +79,6 @@ export default function Login() {
 
             showSnackbar(`Welcome ${username}!`, "success");
 
-            // Small delay to show success message before redirect
             setTimeout(() => {
                 const redirectPath = localStorage.getItem('redirectAfterLogin');
 
@@ -89,7 +90,7 @@ export default function Login() {
                 }
             }, 1000);
         }
-    }
+    };
 
     return (
         <>
@@ -102,7 +103,6 @@ export default function Login() {
                     <Card sx={{ width: 600 }} elevation={4}>
                         <CardContent>
                             <Stack alignItems="center" spacing={5} component="form" onSubmit={handleSubmit}>
-
                                 <Typography variant="h3" align="center">
                                     Word Up
                                 </Typography>
@@ -129,6 +129,7 @@ export default function Login() {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                 />
+
                                 <Button type="submit" variant="contained" color="primary" fullWidth>
                                     Submit
                                 </Button>
@@ -165,4 +166,27 @@ export default function Login() {
             </main>
         </>
     );
+}
+
+export function useDemoAutofill(
+    setUsername: (v: string) => void,
+    setPassword: (v: string) => void,
+    setConfirmPassword?: (v: string) => void
+) {
+    useEffect(() => {
+        const handler = (e: KeyboardEvent) => {
+            if (e.ctrlKey && e.shiftKey && e.key === "!") {
+                e.preventDefault();
+                setUsername("Benjamin");
+                setPassword("Password1");
+
+                if (setConfirmPassword) {
+                    setConfirmPassword("Password1");
+                }
+            }
+        };
+
+        document.addEventListener("keydown", handler);
+        return () => document.removeEventListener("keydown", handler);
+    }, [setUsername, setPassword, setConfirmPassword]);
 }

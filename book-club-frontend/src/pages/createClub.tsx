@@ -18,9 +18,9 @@ import Hotbar from "@/components/hotbar";
 import WatsonButton from "@/components/watson-button";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
-interface BookOption {
-  id: number;
-  title: string;
+interface LocationOption {
+  label: string;
+  coords: { lat: number; lon: number };
 }
 
 const Map = dynamic(() => import("@/components/Map"), { ssr: false});
@@ -35,6 +35,9 @@ export default function CreateClubPage() {
   const [meetingSchedule, setMeetingSchedule] = useState("");
   const [isPrivate, setIsPrivate] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const [locationOptions, setLocationOptions] = useState<LocationOption[]>([]);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -101,28 +104,58 @@ export default function CreateClubPage() {
 
       alert("Book club created successfully!");
       router.push("/clubs");
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "An unexpected error occurred.";
+      setError(message);
     }
   };
 
-  //Gets coordinates from address entered by user
-  const getCoordinates = async (address: string) => {
-    if (!address.trim()) return;
-    
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`
-    );
-
-    const data = await response.json();
-
-    if (data && data.length > 0) {
-      const { lat, lon } = data[0];
-      setCoordinates({ lat: parseFloat(lat), lon: parseFloat(lon) });
-    } 
-
-
+  const handleMapLocationSelect = (selection: { label: string; coords: { lat: number; lon: number } }) => {
+    setCoordinates(selection.coords);
+    setLocation(selection.label);
   };
+
+  const searchLocations = React.useCallback(async (query: string) => {
+    if (!query.trim()) {
+      setLocationOptions([]);
+      return;
+    }
+
+    setLocationLoading(true);
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(query)}`,
+        {
+          headers: {
+            "Accept-Language": "en",
+            "User-Agent": "BookClubLocation/1.0 (student project)",
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error("Search failed");
+      }
+      const data: Array<{ display_name: string; lat: string; lon: string }> = await response.json();
+      const normalized = (data || []).map((place) => ({
+        label: place.display_name,
+        coords: { lat: parseFloat(place.lat), lon: parseFloat(place.lon) },
+      }));
+      setLocationOptions(normalized);
+      setLocationError(null);
+    } catch {
+      setLocationError("Location autocomplete unavailable right now.");
+      setLocationOptions([]);
+    } finally {
+      setLocationLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      void searchLocations(location);
+    }, 300);
+    return () => clearTimeout(id);
+  }, [location, searchLocations]);
 
   return (
       <main>
@@ -212,25 +245,51 @@ export default function CreateClubPage() {
             paddingBottom:10
             }}
           >
-            <Box sx={{
+            <Box sx={{ 
               width: "100%",
               height: "100%",
               paddingBottom:2
             }}
             >
-              <Map coords={coordinates}/>
+              <Map coords={coordinates} onSelectLocation={handleMapLocationSelect} showSearch={false}/>
             </Box>
 
             <Box>
-              <TextField
-                label="Location"
-                variant="outlined"
-                fullWidth
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                onBlur={() => getCoordinates(location)}
-                required
-              />  
+              <Autocomplete
+                freeSolo
+                options={locationOptions}
+                filterOptions={(x) => x}
+                inputValue={location}
+                value={null}
+                onInputChange={(_, value) => setLocation(value)}
+                onChange={(_, value) => {
+                  if (value && typeof value !== "string") {
+                    setLocation(value.label);
+                    setCoordinates(value.coords);
+                  }
+                }}
+                getOptionLabel={(option) => (typeof option === "string" ? option : option.label)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Location"
+                    variant="outlined"
+                    fullWidth
+                    required
+                    error={!!locationError}
+                    helperText={locationError || " "}
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <>
+                          {locationLoading ? <CircularProgress color="inherit" size={18} /> : null}
+                          {params.InputProps.endAdornment}
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+              />
             </Box>
           </Box>
         </Box>

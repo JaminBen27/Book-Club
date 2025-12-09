@@ -176,7 +176,14 @@ export default function HomePage() {
 
         fetchUserClubs();
     }, [username]);
-
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                router.push("/login");
+            }
+        }
+    }, [router]);
     return (
         <>
             <Head>
