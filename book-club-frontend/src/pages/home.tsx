@@ -121,7 +121,11 @@ export default function HomePage() {
 
     // ------------------------------ CLUBS -----------------------------------
     useEffect(() => {
-        if (!username) return; // don't fetch until username is ready
+        const username = localStorage.getItem("username");
+        if (!username) {
+            console.log("no username");
+            return;
+        } // don't fetch until username is ready
         console.log("this is the username" + username);
 
         const fetchUserClubs = async () => {
@@ -176,6 +180,7 @@ export default function HomePage() {
 
         fetchUserClubs();
     }, [username]);
+
     useEffect(() => {
         if (typeof window !== "undefined") {
             const token = localStorage.getItem("token");
@@ -184,6 +189,7 @@ export default function HomePage() {
             }
         }
     }, [router]);
+
     return (
         <>
             <Head>
