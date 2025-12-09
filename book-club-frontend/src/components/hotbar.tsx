@@ -260,7 +260,7 @@ export default function Hotbar() {
             <AppBar position="static">
                 <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1,minWidth: 90}}>
                         <IconButton
                             edge="start"
                             color="inherit"
@@ -325,7 +325,7 @@ export default function Hotbar() {
                         </Search>
                     </Box>
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 ,minWidth: 90}}>
                         {/* Notifications */}
                         <Tooltip title="Notifications">
                             <IconButton

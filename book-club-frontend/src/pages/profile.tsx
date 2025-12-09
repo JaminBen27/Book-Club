@@ -165,10 +165,6 @@ export default function Profile() {
 
                 <Divider sx={{ my: 3 }} />
 
-                <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-                    <Typography variant="h6">Reading List</Typography>
-                    <Button size="small" variant="text">Manage List</Button>
-                </Stack>
                 <Grid container spacing={2}>
                     {books.map((b) => (
                         <Grid key={b.bookId}>

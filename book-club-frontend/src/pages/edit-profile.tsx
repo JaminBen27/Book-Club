@@ -235,35 +235,8 @@ export default function EditProfilePage() {
           </CardContent>
         </Card>
 
-        {/* Password Card (placeholders) */}
-        <Card sx={{ mb: 3 }}>
-          <CardContent>
-            <Typography variant="h6" sx={{ mb: 2 }}>Change Password</Typography>
-            <Grid container spacing={2}>
-              <Grid>
-                <TextField type="password" label="Current password" fullWidth />
-              </Grid>
-              <Grid>
-                <TextField type="password" label="New password" fullWidth />
-              </Grid>
-              <Grid>
-                <TextField type="password" label="Confirm new password" fullWidth />
-              </Grid>
-            </Grid>
-          </CardContent>
-        </Card>
-
         {/* Action Buttons */}
-        <Stack direction="row" justifyContent="flex-end" spacing={1}>
-          <Button variant="outlined" onClick={onCancel}>Cancel</Button>
-          <Tooltip title="No functionality wired yet">
-            <span>
-              <Button variant="contained" disabled={!canSubmit} onClick={onSave}>
-                Save changes
-              </Button>
-            </span>
-          </Tooltip>
-        </Stack>
+
       </Container>
     </>
   );
