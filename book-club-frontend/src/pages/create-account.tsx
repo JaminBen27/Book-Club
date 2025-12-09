@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
+import { useDemoAutofill } from './login';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -92,6 +93,7 @@ export default function CreateAccount() {
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarMessage, setSnackbarMessage] = useState("");
     const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error" | "info" | "warning">("error");
+    useDemoAutofill(setUsername, setPassword, setConfirmPassword);
 
     const showSnackbar = (message: string, severity: "success" | "error" | "info" | "warning" = "error") => {
         setSnackbarMessage(message);
