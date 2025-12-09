@@ -365,12 +365,6 @@ export default function HomePage() {
                             </Button>
                         </Link>
 
-                        <Link href="/friend">
-                            <Button variant="contained" color="success">
-                                Friends
-                            </Button>
-                        </Link>
-
                         <Button
                             variant="contained"
                             color="error"
