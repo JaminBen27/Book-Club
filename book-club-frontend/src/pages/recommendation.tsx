@@ -216,13 +216,6 @@ export default function RecommendationPage() {
                         <Typography variant="body1" color="text.secondary" maxWidth={500}>
                             Get personalized book recommendations based on your reading list's top genres and authors
                         </Typography>
-                        {remainingCount > 0 && (
-                            <Chip
-                                label={`${remainingCount} recommendation${remainingCount !== 1 ? 's' : ''} remaining`}
-                                color="primary"
-                                size="small"
-                            />
-                        )}
                     </Stack>
 
                     {!recommendation && !loading && (

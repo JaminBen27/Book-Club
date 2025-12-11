@@ -69,7 +69,7 @@ public class BookClubController {
 
 
     @Autowired
-    private BookClubRepo brepo;
+    public BookClubRepo brepo;
 
     @GetMapping("/api/bookClubs/filters")
     @CrossOrigin(origins = {"http://35.239.174.10:3000", "http://localhost:3000"}) // allow frontend
