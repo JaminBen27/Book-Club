@@ -4,6 +4,8 @@ import Head from "next/head";
 import Link from "next/link";
 import Hotbar from "@/components/hotbar";
 import { clubSearchService, ClubSearchFilters } from "@/services/clubSearchService";
+import { Button } from "@mui/material";
+import WatsonButton from "@/components/watson-button";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -17,7 +19,7 @@ interface BookClub {
     isPrivate?: boolean;
 }
 
-const SearchClubPage = () => {
+export default function SearchClubPage() {
     const router = useRouter();
     const [query, setQuery] = useState<string>("");
     const [clubs, setClubs] = useState<BookClub[]>([]);
@@ -189,7 +191,7 @@ const SearchClubPage = () => {
         <>
             <Head><title>Search Book Clubs</title></Head>
             <Hotbar />
-            <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "1200px", margin: "0 auto", color: "white" }}>
+            <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto", color: "white" }}>
                 <h1 style={{ marginBottom: "30px" }}>Search Book Clubs</h1>
 
                 {/* Search input */}
@@ -202,10 +204,10 @@ const SearchClubPage = () => {
                         onChange={(e) => setQuery(e.target.value)}
                         style={{ padding: "12px", width: "100%", maxWidth: "500px", fontSize: "16px", border: "1px solid #ddd", borderRadius: "4px", marginRight: "10px" }}
                     />
-                    <button onClick={handleSearch} style={{ padding: "12px 24px", fontSize: "16px", backgroundColor: "blue", color: "white", border: "none", borderRadius: "4px", marginRight: "10px", cursor: "pointer" }}>Search</button>
-                    <button onClick={() => setShowFilters(!showFilters)} style={{ padding: "12px 24px", fontSize: "16px", backgroundColor: "grey", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
+                    <Button onClick={handleSearch} style={{ padding: "8px 24px", fontSize: "16px", backgroundColor: "green", color: "white", border: "none", borderRadius: "4px", marginRight: "10px", cursor: "pointer" }}>Search</Button>
+                    <Button onClick={() => setShowFilters(!showFilters)} style={{ padding: "12px 24px", fontSize: "16px", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
                         {showFilters ? "Hide Filters" : "Show Filters"}
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Filters */}
@@ -221,9 +223,9 @@ const SearchClubPage = () => {
                                 </select>
                             </div>
                         </div>
-                        <button onClick={clearFilters} style={{ padding: "8px 16px", fontSize: "14px", backgroundColor: "red", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
+                        <Button onClick={clearFilters} style={{ padding: "8px 16px", fontSize: "14px", backgroundColor: "red", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
                             Clear All Filters
-                        </button>
+                        </Button>
                     </div>
                 )}
 
@@ -233,11 +235,11 @@ const SearchClubPage = () => {
                     {clubs.map(club => <ClubCard key={club.id} club={club} onJoin={handleJoinClub} isRequested={requestedClubs.has(club.id)} />)}
                 </div>
             </div>
+            <WatsonButton />
         </>
     );
 };
 
-export default SearchClubPage;
 
 // Simple ClubCard component
 const ClubCard = ({ club, onJoin, isRequested }: { club: BookClub; onJoin: (clubId: number, isPrivate: boolean) => void; isRequested: boolean }) => {

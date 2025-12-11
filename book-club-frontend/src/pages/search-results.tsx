@@ -4,6 +4,7 @@ import { searchService } from "@/services/searchService";
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
 import { Grid, Box, CircularProgress } from "@mui/material";
+import WatsonButton from "@/components/watson-button";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -93,6 +94,7 @@ export default function SearchResults() {
                     </Grid>
                 </Box>
             )}
+            <WatsonButton />
         </>
 
     );

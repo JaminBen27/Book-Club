@@ -18,7 +18,7 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { HomeRounded, GroupsRounded, PersonAddRounded } from '@mui/icons-material';
+import { HomeRounded, GroupsRounded, PersonAddRounded, PersonRemoveRounded, QuestionMark } from '@mui/icons-material';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { searchService } from "@/services/searchService";
@@ -255,6 +255,13 @@ export default function Hotbar() {
         // }
     };
 
+    const handleLogout = ()=> {
+        localStorage.removeItem("token");
+        localStorage.removeItem("username");
+        localStorage.clear();
+        router.push("/login");
+    }
+
     return (
         <>
             <AppBar position="static">
@@ -299,6 +306,18 @@ export default function Hotbar() {
                                 </ListItemIcon>
                                 <ListItemText primary="Join Requests" />
                             </MenuItem>
+                            <MenuItem component={Link} href="/recommendation" onClick={handleMenuClose}>
+                                <ListItemIcon>
+                                    <QuestionMark fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText primary="Recommendations" />
+                            </MenuItem>
+                            <MenuItem component={Link} href="/login" onClick={handleLogout}>
+                                <ListItemIcon>
+                                    <PersonRemoveRounded fontSize="small" />
+                                </ListItemIcon>
+                                <ListItemText primary="Logout" />
+                            </MenuItem>
                         </Menu>
                     </Box>
 
@@ -307,6 +326,7 @@ export default function Hotbar() {
                             flex: 1,
                             display: 'flex',
                             justifyContent: 'center',
+                            alignItems: "center",
                             maxWidth: 600,
                             mx: 'auto',
                         }}

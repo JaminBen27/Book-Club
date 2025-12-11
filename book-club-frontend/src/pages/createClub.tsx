@@ -15,6 +15,7 @@ import {
 import dynamic from "next/dynamic";
 import "leaflet/dist/leaflet.css";
 import Hotbar from "@/components/hotbar";
+import WatsonButton from "@/components/watson-button";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 interface LocationOption {
@@ -292,6 +293,7 @@ export default function CreateClubPage() {
             </Box>
           </Box>
         </Box>
+        <WatsonButton />
       </main>
   );
 }

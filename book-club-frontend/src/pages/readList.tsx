@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import { searchService } from "@/services/searchService";
 import Hotbar from "@/components/hotbar";
 import BookCard from "@/components/book-card";
+import WatsonButton from "@/components/watson-button";
 import {
     Grid,
     Box,
@@ -129,6 +130,7 @@ export default function SearchResults() {
                     )}
                 </Box>
             )}
+            <WatsonButton />
         </>
     );
 }

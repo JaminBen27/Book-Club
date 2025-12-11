@@ -19,6 +19,7 @@ import { useAppDispatch, useAppSelector } from "@/utils/redux";
 import Hotbar from "@/components/hotbar";
 import {useRouter} from "next/router";
 import BookCard from "@/components/book-card";
+import WatsonButton from "@/components/watson-button";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -115,12 +116,16 @@ export default function HomePage() {
         router.push("/login");
     }
 
-    const readingListPreview = books.slice(0, 3); // show just a few on the home page
+    const readingListPreview = books.slice(0, 2); // show just a few on the home page
 
 
     // ------------------------------ CLUBS -----------------------------------
     useEffect(() => {
-        if (!username) return; // don't fetch until username is ready
+        const username = localStorage.getItem("username");
+        if (!username) {
+            console.log("no username");
+            return;
+        } // don't fetch until username is ready
         console.log("this is the username" + username);
 
         const fetchUserClubs = async () => {
@@ -175,6 +180,7 @@ export default function HomePage() {
 
         fetchUserClubs();
     }, [username]);
+
     useEffect(() => {
         if (typeof window !== "undefined") {
             const token = localStorage.getItem("token");
@@ -183,6 +189,7 @@ export default function HomePage() {
             }
         }
     }, [router]);
+
     return (
         <>
             <Head>
@@ -345,46 +352,44 @@ export default function HomePage() {
                             </Box>
                         </Box>
                     </Container>
-                    <Stack alignItems="center" gap={2} sx={{ paddingTop: 15 }}>
-                        <Button
-                            variant="contained"
-                            color="success"
-                            onClick={() => {
-                                console.log("Clubs button clicked");
-                                window.location.href = "/clubs";
-                            }}
-                        >
-                            Clubs
-                        </Button>
-                        <Link href="/readList">
-                            <Button variant="contained" color="success">
-                                Reading List
-                            </Button>
-                        </Link>
-                        <Link href="/recommendation">
-                            <Button variant="contained" color="success">
-                                Recommendation
-                            </Button>
-                        </Link>
-                        <Link href="/watson">
-                            <Button variant="contained" color="success">
-                                Ask Watson
-                            </Button>
-                        </Link>
-
-                        <Button
-                            variant="contained"
-                            color="error"
-                            onClick={handleLogout}
-                            fullWidth
-                            sx={{ mt: 2 }}
-                        >
-                            Logout
-                        </Button>
-
+                    <Stack alignItems="center" gap={2} sx={{ paddingTop: 2, flex: 1 }}>
+                        <Card elevation={3} sx={{ height: "100%" }}>
+                            <CardContent>
+                                <Stack spacing={2} sx={{alignItems: "center"}}>
+                                    <Typography variant="h6">
+                                        Try Watson
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Your AI detective built to help you along your literary journey.
+                                    </Typography>
+                                    <Link href="/watson">
+                                        <Button variant="contained" color="success">
+                                            Ask Watson
+                                        </Button>
+                                    </Link>
+                                </Stack>
+                                
+                            </CardContent>
+                        </Card>
                     </Stack>
+                    <Box 
+                        component="footer"
+                        sx={{
+                            width: "100%",
+                            py: 2,
+                            textAlign: "center",
+                            borderTop: "1px solid #e0e0e0",
+                            mt: 4
+                        }}
+                    >
+                        <Typography variant="body2" color="text.secondary">
+                            © Sherlock Homies
+                        </Typography>
+                    </Box>
+                    
                 </Stack>
             </main>
+            <WatsonButton />
         </>
     );
 }
