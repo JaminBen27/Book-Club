@@ -1,25 +1,35 @@
 package bookclub.api.Invite;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
+@Getter
 @Entity
 @Table(name = "invitations")
 public class Invitation {
 
+    // Getters and Setters
+    @Setter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     @Column(name = "club_id", nullable = false)
     private Long clubId;
 
+    @Setter
     @Column(name = "inviter_username", nullable = false)
     private String inviterUsername;
 
+    @Setter
     @Column(name = "invitee_username", nullable = false)
     private String inviteeUsername;
 
+    @Setter
     @Column(name = "message", columnDefinition = "TEXT")
     private String message;
 
@@ -47,84 +57,11 @@ public class Invitation {
         this.message = message;
     }
 
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getClubId() {
-        return clubId;
-    }
-
-    public void setClubId(Long clubId) {
-        this.clubId = clubId;
-    }
-
-    public String getInviterUsername() {
-        return inviterUsername;
-    }
-
-    public void setInviterUsername(String inviterUsername) {
-        this.inviterUsername = inviterUsername;
-    }
-
-    public String getInviteeUsername() {
-        return inviteeUsername;
-    }
-
-    public void setInviteeUsername(String inviteeUsername) {
-        this.inviteeUsername = inviteeUsername;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public InviteStatus getStatus() {
-        return status;
-    }
-
     public void setStatus(InviteStatus status) {
         this.status = status;
         this.updatedAt = LocalDateTime.now();
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    // Convenience methods for status
-    public boolean isPending() {
-        return status == InviteStatus.PENDING;
-    }
-
-    public boolean isAccepted() {
-        return status == InviteStatus.ACCEPTED;
-    }
-
-    public boolean isDeclined() {
-        return status == InviteStatus.DECLINED;
-    }
 
     @PreUpdate
     public void preUpdate() {

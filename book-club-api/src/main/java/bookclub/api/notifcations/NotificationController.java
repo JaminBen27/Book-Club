@@ -11,7 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/notifications")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*") // Configure this properly for production
+@CrossOrigin(origins = {"http://136.111.29.216:3000", "http://localhost:3000"})
 public class NotificationController {
 
     private final NotificationService notificationService;

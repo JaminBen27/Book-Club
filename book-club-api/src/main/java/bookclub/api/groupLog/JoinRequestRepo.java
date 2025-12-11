@@ -8,11 +8,6 @@ import java.util.Optional;
 
 public interface JoinRequestRepo extends JpaRepository<JoinRequestEntity, Long> {
 
-    List<JoinRequestEntity> findByGroupIdAndStatus(Long groupId, String status);
-
-    List<JoinRequestEntity> findByGroupIdOrderByCreatedAtDesc(Long groupId);
-
-    Optional<JoinRequestEntity> findByUsernameAndGroupIdAndStatus(String username, Long groupId, String status);
 
     boolean existsByUsernameAndGroupIdAndStatus(String username, Long groupId, String status);
 

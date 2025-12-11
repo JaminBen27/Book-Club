@@ -20,11 +20,4 @@ public class BookController {
         return bookService.getBooks(searchQuery);
     }
 
-    public static void main(String[] args) throws IOException {
-        try {
-            System.out.println(new BookController().getBooks("Mistborn"));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 }

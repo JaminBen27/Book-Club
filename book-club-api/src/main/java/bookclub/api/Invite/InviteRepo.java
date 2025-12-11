@@ -51,25 +51,6 @@ public interface InviteRepo extends JpaRepository<Invitation, Long> {
      */
     long countByInviteeUsernameAndStatus(String inviteeUsername, InviteStatus status);
 
-    /**
-     * Find invitations by status
-     */
-    List<Invitation> findByStatusOrderByCreatedAtDesc(InviteStatus status);
-
-    /**
-     * Find invitations by club and status
-     */
-    List<Invitation> findByClubIdAndStatusOrderByCreatedAtDesc(Long clubId, InviteStatus status);
-
-    /**
-     * Find invitations sent by a user with specific status
-     */
-    List<Invitation> findByInviterUsernameAndStatusOrderByCreatedAtDesc(String inviterUsername, InviteStatus status);
-
-    /**
-     * Find invitations received by a user with specific status
-     */
-    //List<Invitation> findByInviteeUsernameAndStatusOrderByCreatedAtDesc(String inviteeUsername, InviteStatus status);
 
     /**
      * Custom query to find invitations with club details
@@ -77,13 +58,4 @@ public interface InviteRepo extends JpaRepository<Invitation, Long> {
     @Query("SELECT i FROM Invitation i WHERE i.inviteeUsername = :username ORDER BY i.createdAt DESC")
     List<Invitation> findInvitationsWithDetails(@Param("username") String username);
 
-    /**
-     * Delete all invitations for a specific club
-     */
-    void deleteByClubId(Long clubId);
-
-    /**
-     * Delete all invitations for a specific user (both sent and received)
-     */
-    void deleteByInviterUsernameOrInviteeUsername(String inviterUsername, String inviteeUsername);
 }
